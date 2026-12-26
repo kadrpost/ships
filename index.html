@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Камеры речных круизных теплоходов</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f3a5f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%235fa8d3'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='13'%20fill='none'%20stroke='%23fff'%20stroke-width='4'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='4.5'%20fill='%23fff'/%3E%3Cg%20stroke='%23fff'%20stroke-width='4'%20stroke-linecap='round'%3E%3Cline%20x1='32'%20y1='7'%20x2='32'%20y2='57'/%3E%3Cline%20x1='7'%20y1='32'%20x2='57'%20y2='32'/%3E%3Cline%20x1='14'%20y1='14'%20x2='50'%20y2='50'/%3E%3Cline%20x1='50'%20y1='14'%20x2='14'%20y2='50'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
 <style>
   :root {
     --bg:#eef1f5; --panel:#1f3a5f; --panel-btn:#35577f; --card:#fff;
@@ -24,6 +23,8 @@
   body { font-family: Arial, Helvetica, sans-serif; background:var(--bg); margin:0; padding:0 0 40px; color:var(--text); }
   header { background:var(--panel); color:#fff; padding:14px 20px 0; }
   header h1 { margin:0; font-size:26px; }
+  header h1 a { color:#fff; text-decoration:none; }
+  header h1 a:hover { text-decoration:underline; }
   nav { margin-top:10px; display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
   nav button.tab { background:var(--panel-btn); color:#fff; border:none; padding:10px 22px; font-size:16px; border-radius:6px 6px 0 0; cursor:pointer; }
   nav button.tab.active { background:var(--tab-active-bg); color:var(--tab-active-text); font-weight:bold; }
@@ -39,6 +40,8 @@
   .strip button { background:var(--panel-btn); color:#fff; border:none; padding:7px 12px; font-size:13px; border-radius:6px; cursor:pointer; }
   .strip button.night-on { background:#5fa8d3; }
   .strip input { display:none; }
+  .admin-hide { display:none; }
+  body.admin .admin-hide { display:inline-block; }
   main { max-width:760px; margin:0 auto; padding:16px; }
   .page { display:none; }
   .page.active { display:block; }
@@ -86,8 +89,8 @@
     <span class="counter" id="counter"></span>
     <button id="refreshAllBtn">Обновить всё</button>
     <button id="nightBtn">Ночь</button>
-    <button id="exportBtn">Экспорт</button>
-    <button id="importBtn">Импорт</button>
+    <button id="exportBtn" class="admin-hide">Экспорт</button>
+    <button id="importBtn" class="admin-hide">Импорт</button>
     <input type="file" id="importInput" accept=".json,application/json">
   </div>
 </header>
@@ -393,20 +396,20 @@ function buildNav() {
     buildContent();
   });
   nav.appendChild(add);
-  var st = document.createElement("button");
-  st.id = "settingsBtn";
+  // Кнопка настроек видна только когда админ-режим уже открыт (закрыть его можно этой кнопкой).
+  // Гостям панель не показывается: админ-режим открывается секретным жестом — 5 быстрых тапов по часам.
   if (admin) {
+    var st = document.createElement("button");
+    st.id = "settingsBtn";
     st.classList.add("on");
     st.textContent = "Закрыть настройки";
-  } else {
-    st.textContent = "Настройки";
+    st.addEventListener("click", function () {
+      document.body.classList.toggle("admin");
+      buildNav();
+      buildContent();
+    });
+    nav.appendChild(st);
   }
-  st.addEventListener("click", function () {
-    document.body.classList.toggle("admin");
-    buildNav();
-    buildContent();
-  });
-  nav.appendChild(st);
 }
 
 function updateCounter() {
@@ -713,6 +716,26 @@ setInterval(function () {
   if (el) { el.textContent = nowStr(); }
 }, 1000);
 
+// ---------- СЕКРЕТНЫЙ ВХОД В НАСТРОЙКИ: 5 быстрых тапов по часам ----------
+// Гостям панель настроек не видна. 5 нажатий на часы за 2 секунды — и режим настроек откроется
+// (или закроется, если он уже открыт). После перезагрузки страницы настройки снова скрыты.
+var secretTaps = 0, secretTimer = null, secretFlash = null;
+document.getElementById("clock").addEventListener("click", function () {
+  secretTaps++;
+  clearTimeout(secretTimer);
+  secretTimer = setTimeout(function () { secretTaps = 0; }, 2000);
+  var el = document.getElementById("clock");
+  el.style.color = "#5fa8d3";
+  clearTimeout(secretFlash);
+  secretFlash = setTimeout(function () { el.style.color = ""; }, 150);
+  if (secretTaps >= 5) {
+    secretTaps = 0;
+    document.body.classList.toggle("admin");
+    buildNav();
+    buildContent();
+  }
+});
+
 // ---------- АВТООБНОВЛЕНИЕ ----------
 setInterval(function () {
   var tab = DATA.tabs[activeTab];
@@ -724,7 +747,7 @@ setInterval(function () {
   }
 }, 1000);
 
-// ---------- ПАНЕЛЬ: обновить всё, ночь, экспорт, импорт ----------
+// ---------- ПАНЕЛЬ: обновить всё, ночь ----------
 document.getElementById("refreshAllBtn").addEventListener("click", function () {
   lastAuto = Date.now();
   pageRefreshFns.forEach(function (f) { f(); });
@@ -745,6 +768,7 @@ document.getElementById("nightBtn").addEventListener("click", function () {
   try { localStorage.setItem(DARK_KEY, on ? "1" : "0"); } catch (e) {}
 });
 
+// ---------- ЭКСПОРТ И ИМПОРТ (видны только в режиме настроек) ----------
 document.getElementById("exportBtn").addEventListener("click", function () {
   var blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" });
   var a = document.createElement("a");
@@ -784,11 +808,9 @@ var savedTab = parseInt(localStorage.getItem(TAB_KEY), 10);
 if (!isNaN(savedTab) && savedTab >= 0 && savedTab < DATA.tabs.length) { activeTab = savedTab; }
 buildNav();
 buildContent();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(function () {});
-}
+
+// ---------- SERVICE WORKER (нужен, чтобы сайт можно было установить как приложение) ----------
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
 </script>
 </body>
 </html>
