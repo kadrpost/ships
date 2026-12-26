@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Камеры речных круизных теплоходов</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%235fa8d3'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='13'%20fill='none'%20stroke='%23fff'%20stroke-width='4'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='4.5'%20fill='%23fff'/%3E%3Cg%20stroke='%23fff'%20stroke-width='4'%20stroke-linecap='round'%3E%3Cline%20x1='32'%20y1='7'%20x2='32'%20y2='57'/%3E%3Cline%20x1='7'%20y1='32'%20x2='57'%20y2='32'/%3E%3Cline%20x1='14'%20y1='14'%20x2='50'%20y2='50'/%3E%3Cline%20x1='50'%20y1='14'%20x2='14'%20y2='50'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg:#eef1f5; --panel:#1f3a5f; --panel-btn:#35577f; --card:#fff;
+    --border:#d5dbe3; --text:#222; --muted:#667; --input-bg:#fff;
+    --input-border:#c3cad4; --accent:#1f3a5f; --tab-active-bg:#fff; --tab-active-text:#1f3a5f;
+    --strip:#16294a; --strip-text:#dfe7f2; --note:#fff4e0; --note-text:#9a4b00;
+  }
+  body.dark {
+    --bg:#101828; --panel:#0c1524; --panel-btn:#1c3355; --card:#1b2536;
+    --border:#2c3a50; --text:#e8edf4; --muted:#9fb0c5; --input-bg:#141d2e;
+    --input-border:#3a4a63; --accent:#5fa8d3; --tab-active-bg:#5fa8d3; --tab-active-text:#0c1524;
+    --strip:#0a1220; --strip-text:#c9d6e8; --note:#3a2c10; --note-text:#f0c46a;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background:var(--bg); margin:0; padding:0 0 40px; color:var(--text); }
+  header { background:var(--panel); color:#fff; padding:14px 20px 0; }
+  header h1 { margin:0; font-size:26px; }
+  nav { margin-top:10px; display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  nav button.tab { background:var(--panel-btn); color:#fff; border:none; padding:10px 22px; font-size:16px; border-radius:6px 6px 0 0; cursor:pointer; }
+  nav button.tab.active { background:var(--tab-active-bg); color:var(--tab-active-text); font-weight:bold; }
+  nav button.tab-move { background:var(--panel-btn); color:#fff; border:none; padding:10px 8px; font-size:14px; border-radius:6px 6px 0 0; cursor:pointer; }
+  nav #addTabBtn { background:var(--panel-btn); color:#fff; border:none; padding:10px 14px; font-size:16px; border-radius:6px 6px 0 0; cursor:pointer; }
+  nav #settingsBtn { background:#b08a2e; color:#fff; border:none; padding:8px 16px; font-size:14px; border-radius:6px; cursor:pointer; margin-left:auto; }
+  nav #settingsBtn.on { background:#b23b3b; }
+  body.dark nav #settingsBtn { background:#8a6d1f; }
+  body.dark nav #settingsBtn.on { background:#b23b3b; }
+  .strip { background:var(--strip); color:var(--strip-text); padding:8px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .strip #clock { font-weight:bold; font-size:16px; letter-spacing:1px; }
+  .strip .counter { margin-right:auto; }
+  .strip button { background:var(--panel-btn); color:#fff; border:none; padding:7px 12px; font-size:13px; border-radius:6px; cursor:pointer; }
+  .strip button.night-on { background:#5fa8d3; }
+  .strip input { display:none; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .page { display:none; }
+  .page.active { display:block; }
+  .tab-text { white-space:pre-wrap; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; margin:18px 0; font-size:15px; line-height:1.5; overflow-wrap:anywhere; }
+  .tab-text a { color:var(--accent); }
+  .ship { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; margin:18px 0; }
+  .ship h3 { margin:0 0 10px; font-size:19px; display:flex; align-items:center; gap:8px; }
+  .fav { width:30px; height:30px; border-radius:5px; background:var(--card); border:1px solid var(--border); flex:0 0 auto; }
+  .fav-fallback { width:30px; height:30px; border-radius:5px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; font-size:16px; }
+  .player { width:100%; aspect-ratio:16/9; background:#000; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .player img { width:100%; height:100%; object-fit:contain; }
+  .player iframe { width:100%; height:100%; border:none; }
+  .player .placeholder { color:#9aa0a6; font-size:15px; text-align:center; padding:10px; }
+  .controls, .admin-row, .tab-admin { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .controls input, .admin-row input, .add-row input, .tab-admin input { padding:8px 10px; border:1px solid var(--input-border); border-radius:6px; font-size:14px; background:var(--input-bg); color:var(--text); }
+  .controls input { flex:1; min-width:220px; }
+  .admin-row input.name { flex:0 0 220px; }
+  button { padding:8px 14px; border:none; border-radius:6px; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+  button.secondary { background:#6b7a8d; }
+  button.download { background:#2e8b57; }
+  button.danger { background:#b23b3b; }
+  .status { font-size:13px; color:var(--muted); margin-top:8px; min-height:16px; }
+  .no-link { font-size:14px; color:var(--note-text); background:var(--note); border-radius:6px; padding:8px 10px; margin-top:10px; }
+  .admin-only { display:none; }
+  body.admin .admin-only { display:flex; }
+  .tab-admin { background:rgba(159,178,200,0.15); border:1px dashed #9fb2c8; border-radius:8px; padding:10px; margin-bottom:14px; align-items:center; }
+  .tab-admin span { font-size:14px; color:var(--accent); font-weight:bold; margin-right:auto; }
+  .tab-admin label { font-size:14px; color:var(--accent); }
+  .tab-admin input.num { width:70px; }
+  .tab-text-edit { flex:0 0 100%; display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .tab-text-edit label { font-size:14px; color:var(--accent); font-weight:bold; }
+  .tab-text-edit textarea { padding:8px 10px; border:1px solid var(--input-border); border-radius:6px; font-size:14px; font-family:Arial,Helvetica,sans-serif; background:var(--input-bg); color:var(--text); resize:vertical; }
+  .add-row { background:var(--card); border:2px dashed #9fb2c8; border-radius:8px; padding:14px; margin:18px 0; gap:8px; flex-wrap:wrap; }
+  .add-row input { flex:1; min-width:180px; }
+  .add-row .title { flex:0 0 100%; font-weight:bold; color:var(--accent); }
+  .empty-note { font-size:14px; color:var(--muted); background:var(--card); border:1px dashed var(--input-border); border-radius:8px; padding:14px; margin:18px 0; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Камеры речных круизных теплоходов</h1>
+  <nav id="mainNav"></nav>
+  <div class="strip">
+    <span id="clock">00:00:00</span>
+    <span class="counter" id="counter"></span>
+    <button id="refreshAllBtn">Обновить всё</button>
+    <button id="nightBtn">Ночь</button>
+    <button id="exportBtn">Экспорт</button>
+    <button id="importBtn">Импорт</button>
+    <input type="file" id="importInput" accept=".json,application/json">
+  </div>
+</header>
+<main id="pagesHost"></main>
+
+<script>
+// Список вкладок. Хранится в памяти браузера и дублируется вшитым запасным вариантом.
+// refresh — автообновление вкладки в секундах (0 — выключено).
+var STORE_KEY = "cam_data_v4";
+var DARK_KEY = "cam_dark_v1";
+var TAB_KEY = "cam_active_tab_v1";
+var DEFAULT_DATA = {
+  "tabs": [
+    {
+      "title": "МТФ",
+      "items": [
+        {
+          "name": "Михаил Булгаков",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Bulgakov"
+        },
+        {
+          "name": "Александр Грин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Grin"
+        },
+        {
+          "name": "Сергей Есенин",
+          "link": ""
+        },
+        {
+          "name": "Николай Карамзин",
+          "link": ""
+        },
+        {
+          "name": "И.А.Крылов",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krylov"
+        },
+        {
+          "name": "Сергей Образцов",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Obrazcov"
+        },
+        {
+          "name": "Княжна Виктория",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Victoriya"
+        },
+        {
+          "name": "Андрей Рублев",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Rublev"
+        },
+        {
+          "name": "Леонид Красин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krasin"
+        },
+        {
+          "name": "Княжна Анастасия",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Anastasiya"
+        },
+        {
+          "name": "Василий Суриков",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Surikov"
+        },
+        {
+          "name": "А.С.Пушкин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Pushkin"
+        },
+        {
+          "name": "Илья Репин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Repin"
+        }
+      ],
+      "refresh": 0
+    },
+    {
+      "title": "Созвездие",
+      "items": [
+        {
+          "name": "Россия",
+          "link": "https://rtsp.me/embed/ms69mFmE"
+        },
+        {
+          "name": "Огни большого города",
+          "link": "https://rtsp.me/embed/XQwDA9Ry"
+        },
+        {
+          "name": "Маленький принц",
+          "link": "https://rtsp.me/embed/jivAnWJE"
+        },
+        {
+          "name": "Н.А. Некрасов",
+          "link": "https://rtsp.me/embed/HKFkl1zv"
+        },
+        {
+          "name": "Александр Бенуа",
+          "link": "https://rtsp.me/embed/BKWGwMFS"
+        },
+        {
+          "name": "Лебединое озеро",
+          "link": "https://rtsp.me/embed/ntm6wqGa"
+        },
+        {
+          "name": "Лунная соната",
+          "link": "https://rtsp.me/embed/qjCGWdvH"
+        },
+        {
+          "name": "Симфония севера",
+          "link": "https://rtsp.me/embed/Cd9KG8Ii"
+        },
+        {
+          "name": "Северная сказка",
+          "link": "https://watcher.teslatel.ru/vsaas/embed/severnaya.skazka-b44bd18362?dvr=false&token=m031MGORB1uz2Ea5ljQbciyS"
+        }
+      ]
+    },
+    {
+      "title": "Другие теплоходы",
+      "items": [
+        {
+          "name": "Федор Достоевский",
+          "link": "https://watcher.teslatel.ru/vsaas/em...LQajV5T1P4Bi8f"
+        },
+        {
+          "name": "Валерий Чкалов",
+          "link": "https://watcher.teslatel.ru/vsaas/em...RsGDamhnuxrcYv"
+        }
+      ]
+    },
+    {
+      "title": "Береговые камеры",
+      "items": [
+        {
+          "name": "Мышкин",
+          "link": "https://open.ivideon.com/embed/v2/?server=100-VaNTjlyNbqQHRURxZ6jSSW&camera=0&width=&height=&lang=ru&ap=&noibw="
+        },
+        {
+          "name": "Дубна",
+          "link": "https://cctv.tmpk.net/dubna.bogolyubova.16k2...na.sajt-7391473ce6/embed.html?autoplay=false&play_duration=600&token=3.wd_jz8txAAAAAAAAAAEABh7pwDgdfadUC_Y_qOUj1t8G0e32paaQIqpi"
+        },
+        {
+          "name": "Красное-на-Волге",
+          "link": "https://open.ivideon.com/embed/v2/?server=100-Ej6OesMGiiNZpS4pTkqjT0&camera=196608&width=&height=&lang=ru"
+        },
+        {
+          "name": "Кимры",
+          "link": "https://video.lanoptic.ru/site/embed.html?id=625&html5=true&logo=&w=100%&h=100%&ids="
+        }
+      ]
+    },
+    {
+      "title": "Ссылки на другие камеры",
+      "refresh": 0,
+      "items": [],
+      "text": "\nВалаам. https://valaam.ru/camera/\n\nКоломна. https://inkotel.ru/veb-kamery/\n\nСамара. https://www.geocam.ru/online/samara-ptz/\n\nАстрахань. https://astrakhan.su/map/?camera=all\n\nПетрозаводск. https://forpost.sampo.ru/\n\n Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/\n\nhttps://gorod-kimry.ru/media/camera/...naberezhnaya2/\n\nГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.\n\nМТФ - Дислокация на карте - https://www.mosturflot.ru/electronic...6fn28256281725\n\nСОЗВЕЗДИЕ - Где должны быть теплоходы можно смотреть на сайте Созвездия https://old.infoflot.com/\n\nВодоход - Табло прибытий и отправлений - https://vodohod.com/for-travellers/a...-booked/board/\n"
+    }
+  ]
+};
+var DATA = null;
+var activeTab = 0;
+var lastAuto = 0;        // когда последний раз срабатывало автообновление
+var pageRefreshFns = []; // функции обновления карточек текущей вкладки
+
+function loadData() {
+  var s = localStorage.getItem(STORE_KEY);
+  if (s) { try { return JSON.parse(s); } catch (e) {} }
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+DATA = loadData();
+
+function persistData() { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+
+function isEmbed(url) { return /rtsp\.me|teslatel|ivideon|tmpk\.net|lanoptic|\/embed/i.test(url || ""); }
+function hasLink(url) { return !!(url && url.trim() && url.indexOf("ссылка") === -1); }
+function bust(url) { return url + (url.indexOf("?") > -1 ? "&" : "?") + "_t=" + Date.now(); }
+function safeName(name) { return (name || "кадр").replace(/[\\/:*?"<>|]/g, "_") + ".jpg"; }
+
+// Превращает ссылки https:// в тексте в кликабельные элементы
+function linkifyBlock(text) {
+  var frag = document.createDocumentFragment();
+  var re = /(https?:\/\/[^\s<>"')]+)/g;
+  var last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+    var a = document.createElement("a");
+    a.href = m[1];
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = m[1];
+    frag.appendChild(a);
+    last = m.index + m[1].length;
+  }
+  if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+  return frag;
+}
+
+// Домен из ссылки и цепочка иконок: большие с сайта, затем агрегаторы
+function domainOf(url) {
+  var m = (url || "").match(/^(?:https?:)?\/\/([^\/?#]+)/i);
+  return m ? m[1] : "";
+}
+function faviconCandidates(url) {
+  var d = domainOf(url);
+  if (!d) return [];
+  return [
+    "https://" + d + "/apple-touch-icon.png",
+    "https://" + d + "/favicon.ico",
+    "https://icons.duckduckgo.com/ip3/" + d + ".ico",
+    "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(d) + "&sz=128",
+    "https://unavatar.io/" + d
+  ];
+}
+function fallbackColor(name) {
+  var h = 0, s = name || "";
+  for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 360; }
+  return "hsl(" + h + ",55%,45%)";
+}
+// Значок сайта слева от названия: картинка по цепочке или цветная буква-заглушка
+function makeFavicon(url) {
+  var d = domainOf(url);
+  var cands = faviconCandidates(url);
+  var img = document.createElement("img");
+  img.className = "fav";
+  img.alt = "";
+  img.title = d;
+  var idx = 0;
+  img.onload = function () {
+    if (img.naturalWidth && img.naturalWidth <= 2) { nextImg(); } // прозрачные 1x1 отбрасываем
+  };
+  function nextImg() {
+    idx++;
+    if (idx < cands.length) { img.src = cands[idx]; } else { img.replaceWith(letter()); }
+  }
+  function letter() {
+    var sp = document.createElement("span");
+    sp.className = "fav-fallback";
+    sp.style.background = fallbackColor(d);
+    sp.textContent = d ? d.charAt(0).toUpperCase() : "?";
+    sp.title = d;
+    return sp;
+  }
+  img.onerror = nextImg;
+  if (cands.length) { img.src = cands[0]; } else { return letter(); }
+  return img;
+}
+
+// Перестановка вкладок местами
+function moveTab(i, dir) {
+  var j = i + dir;
+  if (j < 0 || j >= DATA.tabs.length) return;
+  var t = DATA.tabs[i];
+  DATA.tabs[i] = DATA.tabs[j];
+  DATA.tabs[j] = t;
+  if (activeTab === i) activeTab = j;
+  else if (activeTab === j) activeTab = i;
+  persistData();
+  try { localStorage.setItem(TAB_KEY, String(activeTab)); } catch (e) {}
+  buildNav();
+  buildContent();
+}
+
+function buildNav() {
+  var nav = document.getElementById("mainNav");
+  nav.innerHTML = ""; // пересобираем панель заново, чтобы кнопки не дублировались
+  var admin = document.body.classList.contains("admin");
+  DATA.tabs.forEach(function (tab, i) {
+    if (admin) {
+      var left = document.createElement("button");
+      left.className = "tab-move admin-only";
+      left.textContent = "◀";
+      left.title = "Сдвинуть вкладку влево";
+      left.addEventListener("click", function () { moveTab(i, -1); });
+      nav.appendChild(left);
+    }
+    var b = document.createElement("button");
+    b.className = "tab" + (i === activeTab ? " active" : "");
+    b.textContent = tab.title;
+    b.addEventListener("click", function () {
+      activeTab = i;
+      lastAuto = Date.now(); // отсчёт автообновления заново при переключении
+      try { localStorage.setItem(TAB_KEY, String(i)); } catch (e) {}
+      buildNav();
+      buildContent();
+    });
+    nav.appendChild(b);
+    if (admin) {
+      var right = document.createElement("button");
+      right.className = "tab-move admin-only";
+      right.textContent = "▶";
+      right.title = "Сдвинуть вкладку вправо";
+      right.addEventListener("click", function () { moveTab(i, 1); });
+      nav.appendChild(right);
+    }
+  });
+  var add = document.createElement("button");
+  add.id = "addTabBtn";
+  add.className = "admin-only";
+  add.textContent = "+ Вкладка";
+  add.addEventListener("click", function () {
+    var t = prompt("Название новой вкладки:");
+    if (!t || !t.trim()) return;
+    DATA.tabs.push({ title: t.trim(), refresh: 0, items: [] });
+    activeTab = DATA.tabs.length - 1;
+    persistData();
+    try { localStorage.setItem(TAB_KEY, String(activeTab)); } catch (e) {}
+    buildNav();
+    buildContent();
+  });
+  nav.appendChild(add);
+  var st = document.createElement("button");
+  st.id = "settingsBtn";
+  if (admin) {
+    st.classList.add("on");
+    st.textContent = "Закрыть настройки";
+  } else {
+    st.textContent = "Настройки";
+  }
+  st.addEventListener("click", function () {
+    document.body.classList.toggle("admin");
+    buildNav();
+    buildContent();
+  });
+  nav.appendChild(st);
+}
+
+function updateCounter() {
+  var tab = DATA.tabs[activeTab];
+  var el = document.getElementById("counter");
+  if (tab && el) { el.textContent = "Вкладка: " + tab.title + " · " + tab.items.length + " камер"; }
+}
+
+function buildContent() {
+  var host = document.getElementById("pagesHost");
+  host.innerHTML = "";
+  var tab = DATA.tabs[activeTab];
+  if (!tab) { activeTab = 0; tab = DATA.tabs[0]; }
+  pageRefreshFns = [];
+  updateCounter();
+
+  var page = document.createElement("div");
+  page.className = "page active";
+
+  if (document.body.classList.contains("admin")) {
+    var ta = document.createElement("div");
+    ta.className = "tab-admin admin-only";
+    var lbl = document.createElement("span");
+    lbl.textContent = "Вкладка: " + tab.title;
+    var ren = document.createElement("button");
+    ren.textContent = "Переименовать вкладку";
+    ren.addEventListener("click", function () {
+      var t = prompt("Новое название вкладки:", tab.title);
+      if (t && t.trim()) { tab.title = t.trim(); persistData(); buildNav(); buildContent(); }
+    });
+    var del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "Удалить вкладку";
+    del.addEventListener("click", function () {
+      if (!confirm("Удалить вкладку «" + tab.title + "» вместе со всеми теплоходами?")) return;
+      DATA.tabs.splice(activeTab, 1);
+      if (!DATA.tabs.length) DATA.tabs.push({ title: "Новая вкладка", refresh: 0, items: [] });
+      activeTab = 0;
+      persistData();
+      buildNav();
+      buildContent();
+    });
+    var autoLbl = document.createElement("label");
+    autoLbl.textContent = "Автообновление, сек (0 — выкл): ";
+    var autoIn = document.createElement("input");
+    autoIn.className = "num";
+    autoIn.type = "number";
+    autoIn.min = "0";
+    autoIn.value = tab.refresh || 0;
+    var autoBtn = document.createElement("button");
+    autoBtn.textContent = "Задать";
+    autoBtn.addEventListener("click", function () {
+      var v = parseInt(autoIn.value, 10);
+      if (isNaN(v) || v < 0) v = 0;
+      tab.refresh = v;
+      lastAuto = Date.now();
+      persistData();
+      buildContent();
+    });
+    ta.appendChild(lbl);
+    ta.appendChild(ren);
+    ta.appendChild(del);
+    ta.appendChild(autoLbl);
+    ta.appendChild(autoIn);
+    ta.appendChild(autoBtn);
+
+    // Текст вкладки: виден всем посетителям, ссылки https:// кликабельны
+    var textRow = document.createElement("div");
+    textRow.className = "tab-text-edit";
+    var txtLbl = document.createElement("label");
+    txtLbl.textContent = "Текст на вкладке (адреса https:// сами станут кликабельными):";
+    var txtArea = document.createElement("textarea");
+    txtArea.rows = 7;
+    txtArea.value = tab.text || "";
+    var txtBtn = document.createElement("button");
+    txtBtn.textContent = "Сохранить текст";
+    txtBtn.addEventListener("click", function () {
+      tab.text = txtArea.value;
+      persistData();
+      buildContent();
+    });
+    textRow.appendChild(txtLbl);
+    textRow.appendChild(txtArea);
+    textRow.appendChild(txtBtn);
+    ta.appendChild(textRow);
+    page.appendChild(ta);
+  }
+
+  // Текстовый блок вкладки — над карточками
+  if (tab.text && tab.text.trim()) {
+    var tb = document.createElement("div");
+    tb.className = "tab-text";
+    tb.appendChild(linkifyBlock(tab.text));
+    page.appendChild(tb);
+  }
+
+  if (!tab.items.length) {
+    var note = document.createElement("div");
+    note.className = "empty-note";
+    note.textContent = document.body.classList.contains("admin")
+      ? "Пока пусто. Добавьте теплоход ниже."
+      : "Пока пусто.";
+    page.appendChild(note);
+  }
+
+  tab.items.forEach(function (item) {
+    var box = document.createElement("div");
+    box.className = "ship";
+
+    var h = document.createElement("h3");
+    h.appendChild(makeFavicon(item.link));
+    var nameSpan = document.createElement("span");
+    nameSpan.textContent = item.name;
+    h.appendChild(nameSpan);
+    box.appendChild(h);
+
+    var player = document.createElement("div");
+    player.className = "player";
+    player.innerHTML = '<div class="placeholder">Кадр не загружен</div>';
+    box.appendChild(player);
+
+    if (!hasLink(item.link)) {
+      var nl = document.createElement("div");
+      nl.className = "no-link";
+      nl.textContent = "Ссылка пока не подключена";
+      box.appendChild(nl);
+    }
+
+    var controls = document.createElement("div");
+    controls.className = "controls";
+    var input = document.createElement("input");
+    input.placeholder = "адрес потока";
+    input.value = item.link || "";
+    var refBtn = document.createElement("button");
+    refBtn.className = "secondary";
+    var actBtn = document.createElement("button");
+    var fsBtn = document.createElement("button");
+    controls.appendChild(input);
+    controls.appendChild(refBtn);
+    controls.appendChild(actBtn);
+    controls.appendChild(fsBtn);
+    box.appendChild(controls);
+
+    var adminRow = document.createElement("div");
+    adminRow.className = "admin-row admin-only";
+    var nameIn = document.createElement("input");
+    nameIn.className = "name";
+    nameIn.value = item.name;
+    var saveBtn = document.createElement("button");
+    saveBtn.textContent = "Сохранить изменения";
+    var delBtn = document.createElement("button");
+    delBtn.className = "danger";
+    delBtn.textContent = "Удалить";
+    adminRow.appendChild(nameIn);
+    adminRow.appendChild(saveBtn);
+    adminRow.appendChild(delBtn);
+    box.appendChild(adminRow);
+
+    var status = document.createElement("div");
+    status.className = "status";
+    box.appendChild(status);
+
+    function currentUrl() { return input.value.trim(); }
+    function mode() { return currentUrl() && isEmbed(currentUrl()) ? "embed" : "image"; }
+
+    function refreshLabels() {
+      if (mode() === "embed") {
+        refBtn.textContent = "Обновить плеер";
+        actBtn.textContent = "Открыть в новом окне";
+        actBtn.className = "";
+      } else {
+        refBtn.textContent = "Обновить кадр";
+        actBtn.textContent = "Скачать";
+        actBtn.className = "download";
+      }
+      fsBtn.textContent = "⛶ Полный экран";
+    }
+    refreshLabels();
+    input.addEventListener("input", refreshLabels);
+
+    function showImage(url) {
+      player.innerHTML = "";
+      var img = document.createElement("img");
+      img.alt = item.name;
+      img.onload = function () { status.textContent = "Кадр загружен · " + nowStr(); };
+      img.onerror = function () { status.textContent = "Кадр не загрузился — проверьте адрес или доступность камеры"; };
+      img.src = url;
+      player.appendChild(img);
+    }
+    function showEmbed(url) {
+      player.innerHTML = "";
+      var fr = document.createElement("iframe");
+      fr.src = url;
+      fr.allow = "fullscreen";
+      player.appendChild(fr);
+      status.textContent = "Плеер загружен";
+    }
+
+    refBtn.addEventListener("click", function () {
+      var url = currentUrl();
+      if (!url) { status.textContent = "Введите адрес потока"; return; }
+      refreshLabels();
+      if (mode() === "embed") { showEmbed(bust(url)); } else { showImage(bust(url)); }
+    });
+
+    pageRefreshFns.push(function () {
+      var url = currentUrl();
+      if (!url || !hasLink(url)) return;
+      if (mode() === "embed") { showEmbed(bust(url)); } else { showImage(bust(url)); }
+    });
+
+    actBtn.addEventListener("click", function () {
+      var url = currentUrl();
+      if (!url) { status.textContent = "Введите адрес потока"; return; }
+      if (mode() === "embed") { window.open(url, "_blank"); return; }
+      fetch(url, { mode: "cors" }).then(function (r) {
+        if (!r.ok) throw 0;
+        return r.blob();
+      }).then(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = safeName(item.name);
+        a.click();
+        URL.revokeObjectURL(a.href);
+        status.textContent = "Кадр сохранён в «Загрузки»";
+      }).catch(function () {
+        window.open(url, "_blank");
+        status.textContent = "Прямое сохранение недоступно — кадр открыт в новой вкладке, сохраните его правой кнопкой: «Сохранить картинку как...»";
+      });
+    });
+
+    // Полноэкранный режим — только по отдельной кнопке
+    fsBtn.addEventListener("click", function () {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (player.requestFullscreen) {
+        try {
+          var p = player.requestFullscreen();
+          if (p && p.catch) p.catch(function () { status.textContent = "Браузер не разрешил полноэкранный режим"; });
+        } catch (e) { status.textContent = "Браузер не разрешил полноэкранный режим"; }
+      } else {
+        status.textContent = "Полноэкранный режим не поддерживается этим браузером";
+      }
+    });
+
+    saveBtn.addEventListener("click", function () {
+      item.name = nameIn.value.trim() || item.name;
+      item.link = input.value.trim();
+      persistData();
+      buildContent();
+    });
+
+    delBtn.addEventListener("click", function () {
+      if (!confirm("Удалить «" + item.name + "»?")) return;
+      tab.items.splice(tab.items.indexOf(item), 1);
+      persistData();
+      buildContent();
+    });
+
+    if (hasLink(item.link)) {
+      if (isEmbed(item.link)) { showEmbed(item.link); } else { showImage(item.link); }
+    }
+
+    page.appendChild(box);
+  });
+
+  if (document.body.classList.contains("admin")) {
+    var add = document.createElement("div");
+    add.className = "add-row admin-only";
+    var t = document.createElement("div");
+    t.className = "title";
+    t.textContent = "Добавить теплоход на вкладку «" + tab.title + "»";
+    var nIn = document.createElement("input");
+    nIn.placeholder = "название теплохода";
+    var lIn = document.createElement("input");
+    lIn.placeholder = "ссылка на камеру или плеер (можно оставить пустой)";
+    var addBtn = document.createElement("button");
+    addBtn.textContent = "Добавить теплоход";
+    add.appendChild(t);
+    add.appendChild(nIn);
+    add.appendChild(lIn);
+    add.appendChild(addBtn);
+    addBtn.addEventListener("click", function () {
+      var nm = nIn.value.trim();
+      if (!nm) { nIn.focus(); return; }
+      tab.items.push({ name: nm, link: lIn.value.trim() });
+      persistData();
+      buildContent();
+    });
+    page.appendChild(add);
+  }
+
+  host.appendChild(page);
+}
+
+function nowStr() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+
+// ---------- ЧАСЫ ----------
+setInterval(function () {
+  var el = document.getElementById("clock");
+  if (el) { el.textContent = nowStr(); }
+}, 1000);
+
+// ---------- АВТООБНОВЛЕНИЕ ----------
+setInterval(function () {
+  var tab = DATA.tabs[activeTab];
+  if (!tab || !tab.refresh || tab.refresh < 1) return;
+  var now = Date.now();
+  if (now - lastAuto >= tab.refresh * 1000) {
+    lastAuto = now;
+    pageRefreshFns.forEach(function (f) { f(); });
+  }
+}, 1000);
+
+// ---------- ПАНЕЛЬ: обновить всё, ночь, экспорт, импорт ----------
+document.getElementById("refreshAllBtn").addEventListener("click", function () {
+  lastAuto = Date.now();
+  pageRefreshFns.forEach(function (f) { f(); });
+});
+
+function applyDark(on) {
+  document.body.classList.toggle("dark", on);
+  var b = document.getElementById("nightBtn");
+  if (b) {
+    b.textContent = on ? "День" : "Ночь";
+    b.classList.toggle("night-on", on);
+  }
+}
+applyDark(localStorage.getItem(DARK_KEY) === "1");
+document.getElementById("nightBtn").addEventListener("click", function () {
+  var on = !document.body.classList.contains("dark");
+  applyDark(on);
+  try { localStorage.setItem(DARK_KEY, on ? "1" : "0"); } catch (e) {}
+});
+
+document.getElementById("exportBtn").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kamery-data.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("importBtn").addEventListener("click", function () {
+  document.getElementById("importInput").click();
+});
+document.getElementById("importInput").addEventListener("change", function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var d = JSON.parse(reader.result);
+      if (!d || !d.tabs || !d.tabs.length) throw new Error("bad");
+      DATA = d;
+      activeTab = 0;
+      persistData();
+      buildNav();
+      buildContent();
+      alert("Список камер восстановлен: " + DATA.tabs.length + " вкладок.");
+    } catch (err) {
+      alert("Не удалось прочитать файл: это должен быть файл kamery-data.json, сохранённый кнопкой «Экспорт».");
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = "";
+});
+
+// ---------- СТАРТ ----------
+var savedTab = parseInt(localStorage.getItem(TAB_KEY), 10);
+if (!isNaN(savedTab) && savedTab >= 0 && savedTab < DATA.tabs.length) { activeTab = savedTab; }
+buildNav();
+buildContent();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+</script>
+</body>
+</html>
