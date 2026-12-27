@@ -1,1391 +1,816 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>КадрПост — загрузка фото и bb-коды для форума</title>
-<meta name="description" content="КадрПост: загрузка фото на ImgBB, ImageBan, PIXSAFE и ImgUp, ресайз и готовые bb-коды для форума.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#12312c">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1d1a">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b5a54%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314b8a6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M22%2024l3-6h14l3%206%22%20fill%3D%22none%22%20stroke%3D%22%23f3efe4%22%20stroke-width%3D%223.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2224%22%20width%3D%2238%22%20height%3D%2225%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23f3efe4%22%20stroke-width%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2236%22%20r%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%237fd1c6%22%20stroke-width%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2230%22%20r%3D%222.4%22%20fill%3D%22%237fd1c6%22%2F%3E%3C%2Fsvg%3E">
-<style>
-  :root{
-    --ink:#1f2933; --muted:#5b6770; --paper:#f5f3ee; --card:#ffffff; --soft:#fbfaf6;
-    --line:#dcd6c8; --accent:#0f766e; --accent-dark:#0b5a54; --danger:#b4232a; --ok:#1d7a3e;
-    --hover:#e8f4f2; --bar:#12312c; --bar-text:#f3efe4; --bar-sub:#cfe0da;
-    --shadow:rgba(31,41,51,.05);
-  }
-  html[data-theme="dark"]{
-    --ink:#e8e6e1; --muted:#9fb0ab; --paper:#131f1d; --card:#1b2a27; --soft:#16221f;
-    --line:#2c403c; --accent:#3fb9a5; --accent-dark:#2f9a88; --danger:#e2707a; --ok:#57c07d;
-    --hover:#233a34; --bar:#0b1d1a; --bar-text:#e8e6e1; --bar-sub:#8fb5ad;
-    --shadow:rgba(0,0,0,.4);
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  html,body{margin:0;padding:0}
-  body{font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--paper)}
-  header{background:var(--bar);color:var(--bar-text);padding:24px 20px 18px;border-bottom:4px solid var(--accent)}
-  header .wrap, main .wrap, footer .wrap{max-width:880px;margin:0 auto}
-  .headrow{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-  header h1{margin:0 0 4px;font-size:26px;font-weight:700;letter-spacing:.2px}
-  header p{margin:0;color:var(--bar-sub);font-size:15px}
-  header svg{vertical-align:-4px;margin-right:8px}
-  .chips{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
-  .chips span{font-size:13px;border:1px solid rgba(127,209,198,.45);color:var(--bar-sub);border-radius:999px;padding:3px 12px}
-  .headside{display:flex;align-items:center;gap:10px;padding-top:4px}
-  .iconbtn{width:42px;height:42px;border-radius:10px;border:1px solid rgba(127,209,198,.4);background:transparent;color:#f3efe4;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
-  .iconbtn:hover{background:rgba(127,209,198,.15)}
-  nav{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
-  .navlink{color:var(--bar-sub);text-decoration:none;font-size:15px;border:1px solid rgba(127,209,198,.4);border-radius:999px;padding:6px 16px;transition:background .2s,color .2s}
-  .navlink:hover{background:rgba(127,209,198,.15);color:#fff}
-  .navlink-apk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:7px}
-  .navlink-apk:hover{background:var(--accent-dark);color:#fff}
-  .navlink-apk svg{flex:0 0 auto}
-  main .wrap{padding:22px 16px 10px}
-  section{margin-bottom:26px}
-  h2{font-size:19px;margin:0 0 12px;padding-left:12px;border-left:4px solid var(--accent)}
-  h3{font-size:17px;margin:0 0 8px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 2px var(--shadow)}
-  label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-  select,input[type=text],input[type=password],input[type=number]{
-    font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);
-    border-radius:6px;background:var(--card);color:var(--ink);width:100%;max-width:420px;
-  }
-  input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,select:focus{
-    outline:2px solid var(--accent);outline-offset:1px;
-  }
-  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
-  .row > div{flex:1 1 180px}
-  .checkline{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:15px}
-  .checkline input{width:18px;height:18px;accent-color:var(--accent)}
-  #customSizeWrap{display:none;align-items:center;gap:6px}
-  #customSizeWrap input{max-width:110px}
-  .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
-  #dropzone{
-    border:2px dashed var(--line);border-radius:10px;background:var(--soft);
-    padding:28px 16px;text-align:center;color:var(--muted);cursor:pointer;
-    transition:border-color .2s, background .2s;
-  }
-  #dropzone:hover,#dropzone.drag{border-color:var(--accent);background:var(--hover)}
-  #dropzone svg{display:block;margin:0 auto 8px}
-  #dropzone strong{color:var(--accent);text-decoration:underline}
-  #thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
-  .tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:relative}
-  .tile img{width:100%;height:96px;object-fit:cover;border-radius:4px;background:var(--soft);display:block;cursor:zoom-in}
-  .tile img:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .tile .cap{
-    font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;margin-top:6px;
-  }
-  .tile input{position:absolute;top:6px;right:6px;width:18px;height:18px;accent-color:var(--accent)}
-.tile .editBtn{margin-top:6px;width:100%;font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--accent-dark);cursor:pointer;transition:border-color .2s}
-.tile .editBtn:hover{border-color:var(--accent)}
-  .renbox{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:10px 14px}
-  .renbox summary{cursor:pointer;color:var(--accent-dark);font-size:15px;font-weight:600}
-  .btn{
-    font:inherit;font-size:16px;font-weight:700;padding:12px 26px;border:0;border-radius:8px;
-    background:var(--accent);color:#fff;cursor:pointer;transition:background .2s, transform .1s;
-  }
-  .btn:hover{background:var(--accent-dark)}
-  .btn:active{transform:translateY(1px)}
-  .btn:disabled{background:#a8b5b2;cursor:default}
-  .btn.ghost{
-    background:transparent;color:var(--accent);border:1.5px solid var(--accent);font-weight:600;padding:10px 20px;
-  }
-  .btn.ghost:hover{background:var(--hover)}
-  #uploadBtn{margin-top:14px}
-  #status{margin-left:12px;font-size:15px;color:var(--muted)}
-  #progress{margin-top:12px;height:10px;background:var(--soft);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-  #progress[hidden]{display:none}
-  #progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#7fd1c6);transition:width .25s ease}
-  #progressText{font-size:13px;color:var(--muted);margin-top:4px;min-height:18px}
-  #result{margin-top:10px}
-  #resultBox{
-    font-family:"Consolas","Courier New",monospace;font-size:14px;background:var(--soft);
-    border:1px solid var(--line);border-radius:8px;padding:12px;min-height:80px;
-    white-space:pre-wrap;word-break:break-all;max-height:280px;overflow:auto;
-  }
-  .line{padding:2px 0;border-bottom:1px dotted var(--line)}
-  .line.ok .url{color:var(--accent-dark);word-break:break-all}
-  .line.err{color:var(--danger)}
-  .line .fname{color:var(--muted);font-size:13px;display:block}
-  #preview{position:fixed;inset:0;background:rgba(10,16,15,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
-  #preview[hidden]{display:none}
-  #previewCard{position:relative;max-width:min(94vw,1100px);background:var(--card);border-radius:10px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
-  #previewImg{display:block;max-width:100%;max-height:74vh;border-radius:6px}
-  #previewName{margin-top:8px;font-size:13px;color:var(--muted);word-break:break-all}
-  #previewClose{position:absolute;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:18px;cursor:pointer}
-  #previewClose:hover{background:var(--accent-dark)}
-  ol.steps{margin:8px 0 0;padding-left:22px}
-  ol.steps li{margin:6px 0}
-  ol.steps a{color:var(--accent-dark)}
-  .hostcard{margin-bottom:14px}
-  .note{font-size:13px;color:var(--muted);margin-top:10px}
-  .fadeIn{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease}
-  .fadeIn.shown{opacity:1;transform:none}
-  @media (prefers-reduced-motion: reduce){
-    .fadeIn{opacity:1;transform:none;transition:none}
-    .btn,.btn.ghost,#dropzone{transition:none}
-    html{scroll-behavior:auto}
-  }
-  footer{padding:8px 0 28px}
-  footer .wrap{padding:0 16px;color:var(--muted);font-size:13px}
-  details{margin-top:10px;font-size:14px;color:var(--muted)}
-  summary{cursor:pointer;color:var(--accent-dark)}
-  details p{margin:8px 0}
-</style>
+<title>Камеры речных круизных теплоходов</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%235fa8d3'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='13'%20fill='none'%20stroke='%23fff'%20stroke-width='4'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='4.5'%20fill='%23fff'/%3E%3Cg%20stroke='%23fff'%20stroke-width='4'%20stroke-linecap='round'%3E%3Cline%20x1='32'%20y1='7'%20x2='32'%20y2='57'/%3E%3Cline%20x1='7'%20y1='32'%20x2='57'%20y2='32'/%3E%3Cline%20x1='14'%20y1='14'%20x2='50'%20y2='50'/%3E%3Cline%20x1='50'%20y1='14'%20x2='14'%20y2='50'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg:#eef1f5; --panel:#1f3a5f; --panel-btn:#35577f; --card:#fff;
+    --border:#d5dbe3; --text:#222; --muted:#667; --input-bg:#fff;
+    --input-border:#c3cad4; --accent:#1f3a5f; --tab-active-bg:#fff; --tab-active-text:#1f3a5f;
+    --strip:#16294a; --strip-text:#dfe7f2; --note:#fff4e0; --note-text:#9a4b00;
+  }
+  body.dark {
+    --bg:#101828; --panel:#0c1524; --panel-btn:#1c3355; --card:#1b2536;
+    --border:#2c3a50; --text:#e8edf4; --muted:#9fb0c5; --input-bg:#141d2e;
+    --input-border:#3a4a63; --accent:#5fa8d3; --tab-active-bg:#5fa8d3; --tab-active-text:#0c1524;
+    --strip:#0a1220; --strip-text:#c9d6e8; --note:#3a2c10; --note-text:#f0c46a;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background:var(--bg); margin:0; padding:0 0 40px; color:var(--text); }
+  header { background:var(--panel); color:#fff; padding:14px 20px 0; }
+  header h1 { margin:0; font-size:26px; }
+  header h1 a { color:#fff; text-decoration:none; }
+  header h1 a:hover { text-decoration:underline; }
+  nav { margin-top:10px; display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  nav button.tab { background:var(--panel-btn); color:#fff; border:none; padding:10px 22px; font-size:16px; border-radius:6px 6px 0 0; cursor:pointer; }
+  nav button.tab.active { background:var(--tab-active-bg); color:var(--tab-active-text); font-weight:bold; }
+  nav button.tab-move { background:var(--panel-btn); color:#fff; border:none; padding:10px 8px; font-size:14px; border-radius:6px 6px 0 0; cursor:pointer; }
+  nav #addTabBtn { background:var(--panel-btn); color:#fff; border:none; padding:10px 14px; font-size:16px; border-radius:6px 6px 0 0; cursor:pointer; }
+  nav #settingsBtn { background:#b08a2e; color:#fff; border:none; padding:8px 16px; font-size:14px; border-radius:6px; cursor:pointer; margin-left:auto; }
+  nav #settingsBtn.on { background:#b23b3b; }
+  body.dark nav #settingsBtn { background:#8a6d1f; }
+  body.dark nav #settingsBtn.on { background:#b23b3b; }
+  .strip { background:var(--strip); color:var(--strip-text); padding:8px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .strip #clock { font-weight:bold; font-size:16px; letter-spacing:1px; }
+  .strip .counter { margin-right:auto; }
+  .strip button { background:var(--panel-btn); color:#fff; border:none; padding:7px 12px; font-size:13px; border-radius:6px; cursor:pointer; }
+  .strip button.night-on { background:#5fa8d3; }
+  .strip input { display:none; }
+  .admin-hide { display:none; }
+  body.admin .admin-hide { display:inline-block; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .page { display:none; }
+  .page.active { display:block; }
+  .tab-text { white-space:pre-wrap; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; margin:18px 0; font-size:15px; line-height:1.5; overflow-wrap:anywhere; }
+  .tab-text a { color:var(--accent); }
+  .ship { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; margin:18px 0; }
+  .ship h3 { margin:0 0 10px; font-size:19px; display:flex; align-items:center; gap:8px; }
+  .fav { width:30px; height:30px; border-radius:5px; background:var(--card); border:1px solid var(--border); flex:0 0 auto; }
+  .fav-fallback { width:30px; height:30px; border-radius:5px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; font-size:16px; }
+  .player { width:100%; aspect-ratio:16/9; background:#000; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .player img { width:100%; height:100%; object-fit:contain; }
+  .player iframe { width:100%; height:100%; border:none; }
+  .player .placeholder { color:#9aa0a6; font-size:15px; text-align:center; padding:10px; }
+  .controls, .admin-row, .tab-admin { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .controls input, .admin-row input, .add-row input, .tab-admin input { padding:8px 10px; border:1px solid var(--input-border); border-radius:6px; font-size:14px; background:var(--input-bg); color:var(--text); }
+  .controls input { flex:1; min-width:220px; }
+  .admin-row input.name { flex:0 0 220px; }
+  button { padding:8px 14px; border:none; border-radius:6px; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+  button.secondary { background:#6b7a8d; }
+  button.download { background:#2e8b57; }
+  button.danger { background:#b23b3b; }
+  .status { font-size:13px; color:var(--muted); margin-top:8px; min-height:16px; }
+  .no-link { font-size:14px; color:var(--note-text); background:var(--note); border-radius:6px; padding:8px 10px; margin-top:10px; }
+  .admin-only { display:none; }
+  body.admin .admin-only { display:flex; }
+  .tab-admin { background:rgba(159,178,200,0.15); border:1px dashed #9fb2c8; border-radius:8px; padding:10px; margin-bottom:14px; align-items:center; }
+  .tab-admin span { font-size:14px; color:var(--accent); font-weight:bold; margin-right:auto; }
+  .tab-admin label { font-size:14px; color:var(--accent); }
+  .tab-admin input.num { width:70px; }
+  .tab-text-edit { flex:0 0 100%; display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .tab-text-edit label { font-size:14px; color:var(--accent); font-weight:bold; }
+  .tab-text-edit textarea { padding:8px 10px; border:1px solid var(--input-border); border-radius:6px; font-size:14px; font-family:Arial,Helvetica,sans-serif; background:var(--input-bg); color:var(--text); resize:vertical; }
+  .add-row { background:var(--card); border:2px dashed #9fb2c8; border-radius:8px; padding:14px; margin:18px 0; gap:8px; flex-wrap:wrap; }
+  .add-row input { flex:1; min-width:180px; }
+  .add-row .title { flex:0 0 100%; font-weight:bold; color:var(--accent); }
+  .empty-note { font-size:14px; color:var(--muted); background:var(--card); border:1px dashed var(--input-border); border-radius:8px; padding:14px; margin:18px 0; text-align:center; }
+</style>
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <div class="headrow">
-      <div>
-        <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2" stroke="#f3efe4" stroke-width="1.6"/><path d="M2 10h20" stroke="#f3efe4" stroke-width="1.6"/><circle cx="7" cy="7.6" r="1.4" fill="#7fd1c6"/><path d="M4 18l5-5 4 4 3-3 4 4" stroke="#7fd1c6" stroke-width="1.6" fill="none"/></svg>КадрПост</h1>
-        <p>ImgBB · ImageBan · PIXSAFE · ImgUp — ресайз, bb-коды для форума, копирование в один клик</p>
-        <div class="chips">
-          <span>Ресайз по длинной стороне</span>
-          <span>[img]…[/img] для форума</span>
-          <span>Копирование в буфер</span>
-          <span>Резервный хостинг</span>
-        </div>
-      </div>
-      <div class="headside">
-        <button id="themeBtn" class="iconbtn" type="button" title="Переключить тёмную/светлую тему" aria-label="Переключить тему"></button>
-      </div>
-    </div>
-    <nav aria-label="Разделы страницы">
-      <a href="#top" class="navlink">Загрузка</a>
-      <a href="#help" class="navlink">Как получить ключи</a>
-      <!-- ▼ КНОПКА «СКАЧАТЬ ПРИЛОЖЕНИЕ» (убрать: удалить эту строку) ▼ -->
-      <a href="kadrpost.apk" download class="navlink navlink-apk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Скачать приложение (APK)</a>
-      <!-- ▲ КОНЕЦ КНОПКИ «СКАЧАТЬ ПРИЛОЖЕНИЕ» ▲ -->
-    </nav>
+  <h1>Камеры речных круизных теплоходов</h1>
+  <nav id="mainNav"></nav>
+  <div class="strip">
+    <span id="clock">00:00:00</span>
+    <span class="counter" id="counter"></span>
+    <button id="refreshAllBtn">Обновить всё</button>
+    <button id="nightBtn">Ночь</button>
+    <button id="exportBtn" class="admin-hide">Экспорт</button>
+    <button id="importBtn" class="admin-hide">Импорт</button>
+    <input type="file" id="importInput" accept=".json,application/json">
   </div>
 </header>
-
-<main>
-  <div class="wrap" id="top">
-
-    <section id="sec-settings" class="fadeIn">
-      <h2>Хостинг и ключи</h2>
-      <div class="card">
-        <div class="row">
-          <div>
-            <label for="hostSel">Основной хостинг</label>
-            <select id="hostSel">
-              <option value="ImgBB">ImgBB</option>
-              <option value="ImageBan">ImageBan</option>
-              <option value="PIXSAFE">PIXSAFE</option>
-              <option value="ImgUp">ImgUp-можно без ключа</option>
-            </select>
-          </div>
-          <div>
-            <label for="sizeSel">Размер по длинной стороне</label>
-            <div style="display:flex;gap:8px">
-              <select id="sizeSel" style="max-width:170px">
-                <option value="640">640</option>
-                <option value="1080" selected>1080</option>
-                <option value="1280">1280</option>
-                <option value="0">Оригинал</option>
-                <option value="custom">Своё значение…</option>
-              </select>
-              <span id="customSizeWrap">
-                <input type="text" id="customSize" inputmode="numeric" placeholder="напр. 1600">
-                <span style="font-size:13px;color:var(--muted)">px</span>
-              </span>
-            </div>
-          </div>
-          <div id="imgupTtlWrap" style="display:none">
-            <label for="imgupTtl">Срок хранения ImgUp</label>
-            <select id="imgupTtl" style="max-width:170px">
-              <option value="0">Навсегда</option>
-              <option value="600">10 минут</option>
-              <option value="86400">Сутки</option>
-              <option value="604800">Неделя</option>
-              <option value="2592000">Месяц</option>
-            </select>
-          </div>
-        </div>
-        <label for="keyImgbb">Ключ ImgBB <span style="font-size:12px">(как получить — <a href="#help" style="color:var(--accent-dark)">в инструкции ниже</a>)</span></label>
-        <input type="password" id="keyImgbb" autocomplete="off" placeholder="вставьте ключ ImgBB">
-        <label for="keyImageban">Токен ImageBan</label>
-        <input type="password" id="keyImageban" autocomplete="off" placeholder="вставьте токен api.imageban.ru">
-        <label for="keyPixsafe">Токен PIXSAFE <span style="font-size:12px">(как получить — <a href="#help" style="color:var(--accent-dark)">в инструкции ниже</a>)</span></label>
-        <input type="password" id="keyPixsafe" autocomplete="off" placeholder="вставьте API-токен pixsafe.online">
-        <p class="hint">Токен действует бессрочно, срок хранения задаётся в конструкторе лимитов на сайте.</p>
-        <label for="keyImgup">Ключ ImgUp <span style="font-size:12px">(необязательно — загрузка работает и без ключа, кому как понравится; с ключом кадры привяжутся к вашему аккаунту ImgUp)</span></label>
-        <input type="password" id="keyImgup" autocomplete="off" placeholder="можно оставить пустым — загрузка и так сработает">
-        <p class="hint">Без ключа кадры уходят анонимно; ключ берётся на imgup.ru/api — работает и как заголовок, и как поле запроса.</p>
-        <label for="albumBox">Альбом ImgBB <span style="font-size:12px">(необязательно — ID альбома с ibb.co, фото лягут в этот альбом)</span></label>
-        <input type="text" id="albumBox" autocomplete="off" placeholder="ID альбома, напр. 9xYzAb">
-        <p class="hint">Поле альбома касается только ImgBB; если оставить пустым, фото уйдут как обычно. Возможность передаёт ID альбома в запросе — это недокументированная функция API, при отказе просто очистите поле.</p>
-        <div class="checkline">
-          <input type="checkbox" id="backupChk">
-          <label for="backupChk" style="margin:0;display:inline;font-size:15px;color:var(--ink)">Если основной хостинг не сработал — пробовать следующий, у которого заполнен ключ</label>
-        </div>
-        <div class="checkline">
-          <input type="checkbox" id="autoCopyChk">
-          <label for="autoCopyChk" style="margin:0;display:inline;font-size:15px;color:var(--ink)">После загрузки копировать bb-коды в буфер обмена</label>
-        </div>
-        <div class="checkline">
-          <input type="checkbox" id="exifChk">
-          <label for="exifChk" style="margin:0;display:inline;font-size:15px;color:var(--ink)">Удалять EXIF при загрузке — координаты съёмки, дата и модель камеры не попадут на форум</label>
-        </div>
-        <div class="checkline">
-          <input type="checkbox" id="stampChk">
-          <label for="stampChk" style="margin:0;display:inline;font-size:15px;color:var(--ink)">Впечатывать дату съёмки на все кадры при загрузке (у файлов без EXIF, например скриншотов, даты нет — они останутся без надписи)</label>
-        </div>
-        <details class="renbox" id="presetDetails">
-          <summary>Свои пресеты</summary>
-          <p class="hint" style="margin:6px 0 10px">Пресет запоминает текущие настройки страницы: хостинг, ключи, альбом, размер, галочки (резерв, копирование, EXIF, печать даты), тему и параметры переименования. Ключи хранятся только в этом браузере — и пресет тоже нигде, кроме него, не сохраняется.</p>
-          <div class="row" style="align-items:center;gap:10px">
-            <input type="text" id="presetName" autocomplete="off" placeholder="Название пресета, напр. «Форум»" style="flex:1 1 220px;min-width:0">
-            <button class="btn" id="presetSaveBtn" style="padding:10px 18px;font-size:15px">Сохранить текущий…</button>
-          </div>
-          <div id="presetList" style="margin-top:8px"></div>
-        </details>
-      </div>
-    </section>
-
-    <section id="sec-photos" class="fadeIn">
-      <h2>Фото</h2>
-      <div class="card">
-        <div id="dropzone" tabindex="0" role="button" aria-label="Выбрать или перетащить фото">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/></svg>
-          Перетащите фото сюда, <strong>нажмите, чтобы выбрать</strong> — или вставьте скриншот прямо <strong>Ctrl+V</strong>.<br>
-          <span style="font-size:13px">JPG, PNG, GIF, WEBP — можно сразу несколько</span>
-        </div>
-        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.gif,.webp,image/*" multiple hidden>
-        <p class="hint" style="margin-top:12px">Кликните по миниатюре — фото откроется крупно, чтобы проверить перед отправкой.</p>
-        <div id="thumbs"></div>
-        <details class="renbox" id="renDetails">
-          <summary>Переименовать перед загрузкой</summary>
-          <div class="checkline">
-            <input type="checkbox" id="renOn">
-            <label for="renOn" style="margin:0;display:inline;font-size:15px;color:var(--ink)">Включить переименование</label>
-          </div>
-          <div class="row">
-            <div>
-              <label for="renPrefix">Префикс</label>
-              <input type="text" id="renPrefix" placeholder="напр. поход_" maxlength="60">
-            </div>
-            <div>
-              <label for="renStart">Начальный номер</label>
-              <input type="number" id="renStart" min="1" step="1" value="1">
-            </div>
-          </div>
-          <div class="checkline">
-            <input type="checkbox" id="renDate" checked>
-            <label for="renDate" style="margin:0;display:inline;font-size:15px;color:var(--ink)">Добавить дату (ГГГГ-ММ-ДД)</label>
-          </div>
-          <div class="checkline">
-            <input type="checkbox" id="renNum" checked>
-            <label for="renNum" style="margin:0;display:inline;font-size:15px;color:var(--ink)">Добавить номер (001, 002…)</label>
-          </div>
-          <p class="hint" id="renPreview"></p>
-        </details>
-      </div>
-    </section>
-
-    <section id="sec-upload" class="fadeIn">
-      <h2>Отправка</h2>
-      <div class="card">
-        <button class="btn" id="uploadBtn" disabled>Загрузить отмеченные</button>
-        <span id="status">Выберите фото.</span>
-        <div id="progress" hidden><div id="progressFill"></div></div>
-        <div id="progressText"></div>
-        <div id="result" hidden>
-          <label for="resultBox">bb-коды для форума</label>
-          <div id="resultBox"></div>
-          <div style="margin-top:10px;display:flex;gap:10px">
-            <button class="btn ghost" id="copyBtn">Копировать всё</button>
-          </div>
-        </div>
-        <details class="renbox" id="draftBox" style="margin-top:14px">
-          <summary>Черновик отчёта <span id="draftCount"></span></summary>
-          <p class="hint" style="margin-top:8px">Коды успешных загрузок сохраняются в этом браузере: вкладку можно закрыть и вернуться позже — черновик останется. Собирается из нескольких загрузок подряд.</p>
-          <div id="draftList"></div>
-          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn ghost" id="draftCopyBtn">Копировать всё</button>
-            <button class="btn ghost" id="draftClearBtn">Очистить</button>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <section id="help" class="fadeIn">
-      <h2>Как получить ключи — краткая инструкция</h2>
-
-      <p class="note">Postimages из браузера не работает: сервис не разрешает запросы с чужих страниц (CORS). Загружайте на него через PowerShell-скрипт.</p>
-
-      <div class="card hostcard">
-        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#0f766e" stroke-width="1.6"/><circle cx="9" cy="10" r="2" stroke="#0f766e" stroke-width="1.6"/><path d="M4.5 18l5-5 3 3 3.5-4 3.5 4" stroke="#0f766e" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>ImgBB</h3>
-        <ol class="steps">
-          <li>Зайдите на <a href="https://imgbb.com" target="_blank" rel="noopener">imgbb.com</a> и зарегистрируйтесь (или войдите, если аккаунт уже есть).</li>
-          <li>Откройте <a href="https://api.imgbb.com" target="_blank" rel="noopener">api.imgbb.com</a> и нажмите «Get API key» (Добавить API ключ).</li>
-          <li>Скопируйте ключ и вставьте его в поле «Ключ ImgBB» на этой странице.</li>
-        </ol>
-        <p class="note">Ключ бесплатный и не требует оплаты. До 32 МБ на изображение; ссылки прямые, вида i.ibb.co. Ключ — это доступ к вашему аккаунту, не публикуйте его.</p>
-      </div>
-
-      <div class="card hostcard">
-        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" stroke="#0f766e" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>ImageBan</h3>
-        <ol class="steps">
-          <li>Зайдите на <a href="https://imageban.ru" target="_blank" rel="noopener">imageban.ru</a> и зарегистрируйтесь.</li>
-          <li>Откройте свой профиль (личный кабинет) на сайте.</li>
-          <li>Скопируйте ключ SECRET_KEY — по описанию сервиса это ключ доступа к API.</li>
-          <li>Токен вставьте в поле «Токен ImageBan» на этой странице.</li>
-        </ol>
-        <p class="note">Подробности — на странице <a href="https://imageban.ru/api" target="_blank" rel="noopener">imageban.ru/api</a>. У загрузок через API есть суточные лимиты, для обычных постов на форуме их хватает. Токен секретный — не публикуйте его.</p>
-      </div>
-
-      <div class="card hostcard">
-        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3l2.4 5.4L20 9.5l-4.2 3.9L17 19l-5-2.8L7 19l1.2-5.6L4 9.5l5.6-1.1z" stroke="#0f766e" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>PIXSAFE</h3>
-        <ol class="steps">
-          <li>Зайдите на <a href="https://pixsafe.online" target="_blank" rel="noopener">pixsafe.online</a> и зарегистрируйтесь (есть вход через VK ID, Яндекс, Google).</li>
-          <li>Откройте «Панель управления» → раздел <b>API</b>.</li>
-          <li>Выпустите API-токен — выпуск бесплатный, подписки не нужны.</li>
-          <li>Токен вставьте в поле «Токен PIXSAFE» на этой странице.</li>
-        </ol>
-        <p class="note">Лимиты: до 100 файлов в сутки (квота обнуляется в 00:00), до 10 файлов за один запрос. Срок хранения — единоразовый платёж без подписки; при понижении лимита возвращают 95% разницы. Форматы: jpg, png, webp, mp4, mov. Между запросами нужен интервал 2 секунды — страница выдерживает его сама.</p>
-      </div>
-
-      <div class="card hostcard">
-        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 4l4 4-4 4-4-4 4-4z" stroke="#0f766e" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M6 14h12v6H6z" stroke="#0f766e" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>ImgUp — без ключа</h3>
-        <ol class="steps">
-          <li>Ничего получать и регистрировать не нужно: выберите «ImgUp» в списке хостинга — загрузка пойдёт анонимно.</li>
-          <li>Ключ необязателен. Если хочется привязать кадры к своему аккаунту ImgUp и копить XP — возьмите ключ на <a href="https://imgup.ru/api" target="_blank" rel="noopener">imgup.ru/api</a> и вставьте в поле «Ключ ImgUp». Можно и без него — кому как понравится.</li>
-        </ol>
-        <p class="note">Лимиты: до 20 МБ на файл, до 20 файлов за раз, до 40 Мп, 30 загрузок в минуту с одного IP. Срок хранения выбирается рядом с хостингом. Это единственный хостинг в списке, чей API прямо разрешает запросы со страницы (CORS разрешён).</p>
-      </div>
-
-      <div class="card">
-        <h3>Куда вставить ключ</h3>
-        <p class="hint">На этой странице: раздел «Хостинг и ключи» — поля для каждого сервиса. Ключи сохраняются в браузере и подставляются при следующем открытии. Выбранный «Основной хостинг» отправляет фото первым; остальные подключаются как резерв, если включена галочка (ImgUp подхватывается в резерв и без ключа).</p>
-      </div>
-    </section>
-
-  </div>
-</main>
-
-<div id="preview" hidden>
-  <div id="previewCard">
-    <button id="previewClose" type="button" aria-label="Закрыть">×</button>
-    <img id="previewImg" alt="">
-    <div id="previewName"></div>
-  </div>
-</div>
-
-<footer>
-  <div class="wrap">
-    <details>
-      <summary>Почему хостинг может отказать странице, но не скрипту</summary>
-      <p>Страница работает прямо из вашего браузера, а браузеры по правилам безопасности (CORS) пропускают запросы к чужим сайтам только если тот сайт разрешил их сам. ImgBB обычно разрешает, ImgUp разрешает всегда — с них и стоит начинать. Если какой-то хостинг ответит «заблокировано браузером», загрузите через него фото скриптом UploadResizeMVP.ps1 — там ограничений CORS нет.</p>
-      <p>Ключи хранятся только в этом браузере (localStorage) и никуда, кроме самих хостингов, не уходят. Поэтому страницу с ключами не стоит выкладывать в общий доступ — сделайте для себя копию без ключей.</p>
-    </details>
-
-  <!-- ▼▼▼ КНОПКА «НАПИСАТЬ АВТОРУ» (отключить: удалить этот блок целиком) ▼▼▼ -->
-  <style>
-  .kp-author{margin:20px auto 0;}
-  .kp-author a{display:flex;align-items:center;gap:12px;box-sizing:border-box;
-    padding:13px 16px;border:1px solid var(--line);border-radius:10px;
-    background:var(--soft);color:var(--ink);text-decoration:none;
-    font:16px/1.4 "PT Sans",Arial,sans-serif;
-    transition:background .2s,border-color .2s;}
-  .kp-author a:hover{background:var(--hover);border-color:var(--accent);}
-  .kp-author svg{flex:0 0 auto;width:24px;height:24px;fill:var(--accent);}
-  .kp-author svg.stroke{fill:none;stroke:var(--accent);}
-  @media (prefers-reduced-motion:reduce){.kp-author a{transition:none;}}
-  </style>
-  <div class="kp-author">
-    <a href="https://t.me/kadrpost" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 19 19.6c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.3-.5.4-.9.4l.3-4.5 8.2-7.4c.4-.3-.1-.5-.5-.2L7.6 13.5 3.2 12.1c-.9-.3-1-.9.2-1.4l17.2-6.6c.8-.3 1.5.2 1.3 1.2z"/></svg>
-      <span>Написать автору в Telegram &mdash; <b>@kadrpost</b></span>
-    </a>
-  </div>
-  <!-- ▲▲▲ КОНЕЦ БЛОКА «НАПИСАТЬ АВТОРУ» ▲▲▲ -->
-
-  <!-- ▼▼▼ КНОПКА «ВОПРОСЫ НА РЕЧНОМ ФОРУМЕ» (убрать: удалить этот блок целиком) ▼▼▼ -->
-  <div class="kp-author">
-    <a href="https://riverforum.net/showthread.php?t=6243" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><path d="M4 5.5h16v10.5H8.5L4 19.5V5.5z" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>
-      <span>Вопросы и обсуждение КадрПоста &mdash; на Речном форуме</span>
-    </a>
-  </div>
-  <!-- ▲▲▲ КОНЕЦ БЛОКА «ВОПРОСЫ НА РЕЧНОМ ФОРУМЕ» ▲▲▲ -->
-</footer>
+<main id="pagesHost"></main>
 
 <script>
-"use strict";
-const $ = (id) => document.getElementById(id);
-
-/* ---------- настройки ---------- */
-const LS_KEY = "photoUploaderSettings";
-const defaults = { host:"ImgBB", imgbb:"", imageban:"", pixsafe:"", imgup:"", imgupTtl:"0", album:"", backup:true, autoCopy:false, resize:true, size:"1080", custom:"", renOn:false, renPrefix:"", renStart:1, renDate:true, renNum:true, theme:"", exif:true, batchStamp:false };
-let cfg = Object.assign({}, defaults);
-try {
-  const saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
-  if (saved && typeof saved === "object") { for (const k of Object.keys(defaults)) { if (saved[k] !== undefined && saved[k] !== null) cfg[k] = saved[k]; } }
-} catch(e) { cfg = Object.assign({}, defaults); }
-
-function saveCfg() {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(cfg));
-  } catch(e) { /* приватный режим браузера — просто не сохраняем */ }
-}
-
-/* ---------- элементы ---------- */
-const hostSel=$("hostSel"), sizeSel=$("sizeSel"), customSize=$("customSize"), customSizeWrap=$("customSizeWrap");
-const keyImgbb=$("keyImgbb"), keyImageban=$("keyImageban"), keyPixsafe=$("keyPixsafe"), keyImgup=$("keyImgup"), albumBox=$("albumBox");
-const imgupTtlWrap=$("imgupTtlWrap"), imgupTtl=$("imgupTtl");
-const backupChk=$("backupChk"), autoCopyChk=$("autoCopyChk"), exifChk=$("exifChk"), dropzone=$("dropzone"), fileInput=$("fileInput");
-const thumbs=$("thumbs"), uploadBtn=$("uploadBtn"), statusEl=$("status");
-const progress=$("progress"), progressFill=$("progressFill"), progressText=$("progressText");
-const resultWrap=$("result"), resultBox=$("resultBox"), copyBtn=$("copyBtn");
-const renOn=$("renOn"), renPrefix=$("renPrefix"), renStart=$("renStart"), renDate=$("renDate"), renNum=$("renNum"), renPreview=$("renPreview");
-const preview=$("preview"), previewImg=$("previewImg"), previewName=$("previewName"), previewClose=$("previewClose");
-const themeBtn=$("themeBtn");
-const stampChk=$("stampChk");
-const draftBox=$("draftBox"), draftList=$("draftList"), draftCount=$("draftCount"), draftCopyBtn=$("draftCopyBtn"), draftClearBtn=$("draftClearBtn");
-
-/* ---------- тема ---------- */
-const moonSVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></svg>';
-const sunSVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-function applyTheme() {
-  const dark = cfg.theme === "dark" || (!cfg.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  themeBtn.innerHTML = dark ? sunSVG : moonSVG;
-}
-themeBtn.addEventListener("click", () => {
-  cfg.theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  saveCfg(); applyTheme();
-});
-applyTheme();
-
-function loadCfgToUi() {
-  hostSel.value = ["ImgBB","ImageBan","PIXSAFE","ImgUp"].includes(cfg.host) ? cfg.host : "ImgBB";
-  imgupTtlWrap.style.display = hostSel.value === "ImgUp" ? "" : "none";
-  imgupTtl.value = cfg.imgupTtl || "0";
-  keyImgbb.value = cfg.imgbb || "";
-  keyImageban.value = cfg.imageban || "";
-  keyPixsafe.value = cfg.pixsafe || "";
-  keyImgup.value = cfg.imgup || "";
-  albumBox.value = cfg.album || "";
-  backupChk.checked = !!cfg.backup;
-  autoCopyChk.checked = !!cfg.autoCopy;
-  exifChk.checked = cfg.exif !== false;
-  stampChk.checked = cfg.batchStamp === true;
-  renOn.checked = !!cfg.renOn;
-  renPrefix.value = cfg.renPrefix || "";
-  renStart.value = String(cfg.renStart || 1);
-  renDate.checked = cfg.renDate !== false;
-  renNum.checked = cfg.renNum !== false;
-  if (sizeSel.querySelector('option[value="'+cfg.size+'"]')) { sizeSel.value = cfg.size; }
-  else if (/^\d+$/.test(String(cfg.size)) && +cfg.size >= 100) { customSize.value = cfg.size; sizeSel.value = "custom"; }
-  else { sizeSel.value = "1080"; }
-  customSizeWrap.style.display = sizeSel.value === "custom" ? "inline-flex" : "none";
-}
-loadCfgToUi();
-
-/* ---------- свои пресеты ---------- */
-const PRESET_KEY = "photoUploaderPresets";
-const presetNameInput = $("presetName"), presetSaveBtn = $("presetSaveBtn"), presetList = $("presetList");
-
-function loadPresets() {
-  try { const a = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]"); return Array.isArray(a) ? a : []; }
-  catch(e) { return []; }
-}
-function savePresets(arr) {
-  try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr.slice(-30))); } catch(e) { /* приватный режим */ }
-}
-function uiToCfgSnapshot() {
-  const s = {};
-  for (const k of Object.keys(defaults)) s[k] = cfg[k];
-  return s;
-}
-function applyPreset(idx) {
-  const arr = loadPresets();
-  const p = arr[idx];
-  if (!p || !p.cfg) return;
-  for (const k of Object.keys(defaults)) {
-    if (p.cfg[k] !== undefined && p.cfg[k] !== null) cfg[k] = p.cfg[k];
-  }
-  saveCfg(); loadCfgToUi(); applyTheme();
-  if (typeof updateRenPreview === "function") updateRenPreview();
-}
-function renderPresets() {
-  const arr = loadPresets();
-  presetList.innerHTML = "";
-  if (!arr.length) {
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.style.margin = "4px 0 0";
-    p.textContent = "Пресетов пока нет. Настройте страницу и нажмите «Сохранить текущий…».";
-    presetList.appendChild(p);
-    return;
-  }
-  arr.forEach((p, idx) => {
-    const line = document.createElement("div");
-    line.className = "checkline";
-    line.style.justifyContent = "space-between";
-    const left = document.createElement("span");
-    left.style.color = "var(--ink)";
-    const d = new Date(p.ts);
-    const when = isNaN(d) ? "" : " · " + d.toLocaleDateString("ru-RU");
-    left.textContent = p.name + when;
-    const right = document.createElement("span");
-    right.style.whiteSpace = "nowrap";
-    const useBtn = document.createElement("button");
-    useBtn.className = "btn ghost";
-    useBtn.style.padding = "4px 12px";
-    useBtn.textContent = "Применить";
-    useBtn.addEventListener("click", () => applyPreset(idx));
-    const delBtn = document.createElement("button");
-    delBtn.className = "btn ghost";
-    delBtn.style.padding = "4px 12px";
-    delBtn.textContent = "Удалить";
-    delBtn.addEventListener("click", () => {
-      const arr2 = loadPresets();
-      arr2.splice(idx, 1);
-      savePresets(arr2);
-      renderPresets();
-    });
-    right.appendChild(useBtn);
-    right.appendChild(delBtn);
-    line.appendChild(left);
-    line.appendChild(right);
-    presetList.appendChild(line);
-  });
-}
-presetSaveBtn.addEventListener("click", () => {
-  const name = (presetNameInput.value || "").trim() || "Пресет";
-  const arr = loadPresets();
-  const exist = arr.findIndex(p => p.name === name);
-  if (exist >= 0) {
-    if (!window.confirm("Пресет «" + name + "» уже есть — перезаписать его текущими настройками?")) return;
-    arr[exist].cfg = uiToCfgSnapshot();
-    arr[exist].ts = Date.now();
-  } else {
-    arr.push({ name: name, cfg: uiToCfgSnapshot(), ts: Date.now() });
-  }
-  savePresets(arr);
-  presetNameInput.value = "";
-  renderPresets();
-});
-renderPresets();
-
-
-function uiToCfg() {
-  cfg.host = hostSel.value;
-  cfg.imgbb = keyImgbb.value.trim();
-  cfg.imageban = keyImageban.value.trim();
-  cfg.pixsafe = keyPixsafe.value.trim();
-  cfg.imgup = keyImgup.value.trim();
-  cfg.imgupTtl = imgupTtl.value;
-  cfg.album = albumBox.value.trim();
-  cfg.backup = backupChk.checked;
-  cfg.autoCopy = autoCopyChk.checked;
-  cfg.exif = exifChk.checked;
-  cfg.batchStamp = stampChk.checked;
-  cfg.size = sizeSel.value;
-  cfg.custom = customSize.value.trim();
-  cfg.renOn = renOn.checked;
-  cfg.renPrefix = renPrefix.value;
-  cfg.renStart = renStart.value;
-  cfg.renDate = renDate.checked;
-  cfg.renNum = renNum.checked;
-}
-hostSel.addEventListener("change", () => {
-  imgupTtlWrap.style.display = hostSel.value === "ImgUp" ? "" : "none";
-  uiToCfg(); saveCfg();
-});
-[keyImgbb, keyImageban, keyPixsafe, keyImgup, albumBox].forEach(el => el.addEventListener("change", () => { uiToCfg(); saveCfg(); }));
-imgupTtl.addEventListener("change", () => { uiToCfg(); saveCfg(); });
-sizeSel.addEventListener("change", () => {
-  customSizeWrap.style.display = sizeSel.value === "custom" ? "inline-flex" : "none";
-  uiToCfg(); saveCfg();
-});
-customSize.addEventListener("change", () => { uiToCfg(); saveCfg(); });
-backupChk.addEventListener("change", () => { uiToCfg(); saveCfg(); });
-autoCopyChk.addEventListener("change", () => { uiToCfg(); saveCfg(); });
-[exifChk, stampChk].forEach(el => el.addEventListener("change", () => { uiToCfg(); saveCfg(); }));
-[renOn, renPrefix, renStart, renDate, renNum].forEach(el => el.addEventListener("change", () => { uiToCfg(); saveCfg(); updateRenPreview(); }));
-renPrefix.addEventListener("input", updateRenPreview);
-
-/* ---------- переименование ---------- */
-function padNum(n, width) { return String(n).padStart(width, "0"); }
-function todayStr() {
-  const d = new Date();
-  return d.getFullYear() + "-" + padNum(d.getMonth() + 1, 2) + "-" + padNum(d.getDate(), 2);
-}
-function buildNameFor(i, origName) {
-  if (!renOn.checked) return origName;
-  const m = origName.match(/\.[a-z0-9]+$/i);
-  const ext = m ? m[0] : ".jpg";
-  const parts = [];
-  const prefix = renPrefix.value.trim();
-  if (prefix) parts.push(prefix);
-  if (renDate.checked) parts.push(todayStr());
-  if (renNum.checked) {
-    let n = parseInt(renStart.value, 10);
-    if (!(n > 0)) n = 1;
-    parts.push(padNum(n + i, 3));
-  }
-  let base = parts.filter(Boolean).join("_");
-  if (!base) base = origName.replace(/\.[a-z0-9]+$/i, "");
-  return base + ext;
-}
-function updateRenPreview() {
-  const sample = buildNameFor(0, "IMG_4321.jpg");
-  renPreview.textContent = renOn.checked ? ("Пример: " + sample) : "Пример: IMG_4321.jpg (имена не меняются)";
-}
-updateRenPreview();
-
-/* ---------- выбор фото ---------- */
-let files = []; // {file, checked}
-function refreshUploadBtn() {
-  uploadBtn.disabled = !files.some(f => f.checked);
-  const marked = files.filter(f => f.checked).length;
-  statusEl.textContent = files.length ? ("Фото: " + files.length + ", отмечено: " + marked + ".") : "Выберите фото.";
-  statusEl.style.color = "var(--muted)";
-}
-function addFiles(list) {
-  const okTypes = /\.(jpe?g|png|gif|webp)$/i;
-  for (const f of list) {
-    if (!okTypes.test(f.name) && !/^image\//.test(f.type)) continue;
-    files.push({ file:f, checked:true });
-  }
-  renderThumbs();
-}
-function renderThumbs() {
-  thumbs.innerHTML = "";
-  files.forEach((item, i) => {
-    const tile = document.createElement("div");
-    tile.className = "tile";
-    const img = document.createElement("img");
-    img.alt = item.file.name;
-    img.src = URL.createObjectURL(item.file);
-    img.tabIndex = 0;
-    img.setAttribute("role", "button");
-    img.setAttribute("aria-label", "Открыть просмотр: " + item.file.name);
-    const open = () => openPreview(item);
-    img.addEventListener("click", open);
-    img.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    const cap = document.createElement("div");
-    cap.className = "cap";
-    cap.textContent = item.file.name;
-    const chk = document.createElement("input");
-    chk.type = "checkbox";
-    chk.checked = item.checked;
-    chk.addEventListener("change", () => { item.checked = chk.checked; refreshUploadBtn(); });
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "editBtn";
-    editBtn.textContent = "Править";
-    editBtn.addEventListener("click", () => openEditor(item));
-    tile.append(chk, img, cap, editBtn);
-    thumbs.appendChild(tile);
-  });
-  refreshUploadBtn();
-}
-dropzone.addEventListener("click", () => fileInput.click());
-dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
-fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
-["dragover","dragenter"].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("drag"); }));
-["dragleave","drop"].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); }));
-dropzone.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
-
-/* ---------- просмотр фото ---------- */
-function openPreview(item) {
-  previewImg.src = URL.createObjectURL(item.file);
-  previewName.textContent = item.file.name;
-  preview.hidden = false;
-}
-function closePreview() {
-  preview.hidden = true;
-  if (previewImg.src) { URL.revokeObjectURL(previewImg.src); previewImg.src = ""; }
-}
-previewClose.addEventListener("click", closePreview);
-preview.addEventListener("click", (e) => { if (e.target === preview) closePreview(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !preview.hidden) closePreview(); });
-
-/* ---------- вставка из буфера ---------- */
-document.addEventListener("paste", (e) => {
-  if (!e.clipboardData) return;
-  const act = document.activeElement;
-  if (act && (act.tagName === "INPUT" || act.tagName === "TEXTAREA")) return; // в полях текст вставляется как обычно
-  const imgs = [];
-  for (const it of e.clipboardData.items) {
-    if (it.kind === "file" && /^image\//.test(it.type)) {
-      const f = it.getAsFile();
-      if (f) imgs.push(f);
+// Список вкладок. Хранится в памяти браузера и дублируется вшитым запасным вариантом.
+// refresh — автообновление вкладки в секундах (0 — выключено).
+var STORE_KEY = "cam_data_v4";
+var DARK_KEY = "cam_dark_v1";
+var TAB_KEY = "cam_active_tab_v1";
+var DEFAULT_DATA = {
+  "tabs": [
+    {
+      "title": "МТФ",
+      "items": [
+        {
+          "name": "Михаил Булгаков",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Bulgakov"
+        },
+        {
+          "name": "Александр Грин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Grin"
+        },
+        {
+          "name": "Сергей Есенин",
+          "link": ""
+        },
+        {
+          "name": "Николай Карамзин",
+          "link": ""
+        },
+        {
+          "name": "И.А.Крылов",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krylov"
+        },
+        {
+          "name": "Сергей Образцов",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Obrazcov"
+        },
+        {
+          "name": "Княжна Виктория",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Victoriya"
+        },
+        {
+          "name": "Андрей Рублев",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Rublev"
+        },
+        {
+          "name": "Леонид Красин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krasin"
+        },
+        {
+          "name": "Княжна Анастасия",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Anastasiya"
+        },
+        {
+          "name": "Василий Суриков",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Surikov"
+        },
+        {
+          "name": "А.С.Пушкин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Pushkin"
+        },
+        {
+          "name": "Илья Репин",
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Repin"
+        }
+      ],
+      "refresh": 0
+    },
+    {
+      "title": "Созвездие",
+      "items": [
+        {
+          "name": "Россия",
+          "link": "https://rtsp.me/embed/ms69mFmE"
+        },
+        {
+          "name": "Огни большого города",
+          "link": "https://rtsp.me/embed/XQwDA9Ry"
+        },
+        {
+          "name": "Маленький принц",
+          "link": "https://rtsp.me/embed/jivAnWJE"
+        },
+        {
+          "name": "Н.А. Некрасов",
+          "link": "https://rtsp.me/embed/HKFkl1zv"
+        },
+        {
+          "name": "Александр Бенуа",
+          "link": "https://rtsp.me/embed/BKWGwMFS"
+        },
+        {
+          "name": "Лебединое озеро",
+          "link": "https://rtsp.me/embed/ntm6wqGa"
+        },
+        {
+          "name": "Лунная соната",
+          "link": "https://rtsp.me/embed/qjCGWdvH"
+        },
+        {
+          "name": "Симфония севера",
+          "link": "https://rtsp.me/embed/Cd9KG8Ii"
+        },
+        {
+          "name": "Северная сказка",
+          "link": "https://watcher.teslatel.ru/vsaas/embed/severnaya.skazka-b44bd18362?dvr=false&token=m031MGORB1uz2Ea5ljQbciyS"
+        }
+      ]
+    },
+    {
+      "title": "Другие теплоходы",
+      "items": [
+        {
+          "name": "Федор Достоевский",
+          "link": "https://watcher.teslatel.ru/vsaas/em...LQajV5T1P4Bi8f"
+        },
+        {
+          "name": "Валерий Чкалов",
+          "link": "https://watcher.teslatel.ru/vsaas/em...RsGDamhnuxrcYv"
+        }
+      ]
+    },
+    {
+      "title": "Береговые камеры",
+      "items": [
+        {
+          "name": "Мышкин",
+          "link": "https://open.ivideon.com/embed/v2/?server=100-VaNTjlyNbqQHRURxZ6jSSW&camera=0&width=&height=&lang=ru&ap=&noibw="
+        },
+        {
+          "name": "Дубна",
+          "link": "https://cctv.tmpk.net/dubna.bogolyubova.16k2...na.sajt-7391473ce6/embed.html?autoplay=false&play_duration=600&token=3.wd_jz8txAAAAAAAAAAEABh7pwDgdfadUC_Y_qOUj1t8G0e32paaQIqpi"
+        },
+        {
+          "name": "Красное-на-Волге",
+          "link": "https://open.ivideon.com/embed/v2/?server=100-Ej6OesMGiiNZpS4pTkqjT0&camera=196608&width=&height=&lang=ru"
+        },
+        {
+          "name": "Кимры",
+          "link": "https://video.lanoptic.ru/site/embed.html?id=625&html5=true&logo=&w=100%&h=100%&ids="
+        }
+      ]
+    },
+    {
+      "title": "Ссылки на другие камеры",
+      "refresh": 0,
+      "items": [],
+      "text": "\nВалаам. https://valaam.ru/camera/\n\nКоломна. https://inkotel.ru/veb-kamery/\n\nСамара. https://www.geocam.ru/online/samara-ptz/\n\nАстрахань. https://astrakhan.su/map/?camera=all\n\nПетрозаводск. https://forpost.sampo.ru/\n\n Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/\n\nhttps://gorod-kimry.ru/media/camera/...naberezhnaya2/\n\nГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.\n\nМТФ - Дислокация на карте - https://www.mosturflot.ru/electronic...6fn28256281725\n\nСОЗВЕЗДИЕ - Где должны быть теплоходы можно смотреть на сайте Созвездия https://old.infoflot.com/\n\nВодоход - Табло прибытий и отправлений - https://vodohod.com/for-travellers/a...-booked/board/\n"
     }
-  }
-  if (!imgs.length) return;
-  e.preventDefault();
-  const before = files.length;
-  addFiles(imgs);
-  const added = files.length - before;
-  if (added) {
-    statusEl.textContent = "Из буфера добавлено: " + added + ".";
-    statusEl.style.color = "var(--ok)";
-    const sec = document.getElementById("sec-photos");
-    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-});
+  ]
+};
+var DATA = null;
+var activeTab = 0;
+var lastAuto = 0;        // когда последний раз срабатывало автообновление
+var pageRefreshFns = []; // функции обновления карточек текущей вкладки
 
-/* ---------- правка фото: окно edit.html ---------- */
-let editSeq = 0;
-const pendingEdits = new Map(); // id -> {item, win, hello}
-function openEditor(item) {
-  const id = ++editSeq;
-  let win = null;
-  try { win = window.open("edit.html", "kpEdit" + id); } catch(err) {}
-  if (!win) {
-    statusEl.textContent = "Браузер заблокировал всплывающее окно — разрешите его для этой страницы и попробуйте снова.";
-    statusEl.style.color = "var(--danger)";
-    return;
-  }
-  win.focus();
-  pendingEdits.set(id, { item: item, win: win, hello: false });
-  sendEditRequest(win, item, id);
-  const t = setInterval(() => {
-    const p = pendingEdits.get(id);
-    if (!p) { clearInterval(t); return; }
-    if (p.win.closed) { clearInterval(t); pendingEdits.delete(id); return; }
-    if (!p.hello) sendEditRequest(p.win, p.item, id); // редактор ещё не ответил — повторяем
-  }, 1200);
-  setTimeout(() => clearInterval(t), 6000);
+function loadData() {
+  var s = localStorage.getItem(STORE_KEY);
+  if (s) { try { return JSON.parse(s); } catch (e) {} }
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
-function sendEditRequest(win, item, id) {
-  try { win.postMessage({ type: "kpEditRequest", blob: item.file, name: item.file.name, id: id }, "*"); } catch(err) {}
-}
-window.addEventListener("message", (e) => {
-  const d = e.data || {};
-  if (d.type === "kpEditHello") {
-    for (const [id, p] of pendingEdits) {
-      if (p.win === e.source) { p.hello = true; sendEditRequest(p.win, p.item, id); }
-    }
-    return;
-  }
-  if (d.type === "kpEditResult") {
-    const p = pendingEdits.get(d.id);
-    if (!p || e.source !== p.win || !d.blob) return;
-    pendingEdits.delete(d.id);
-    const f = new File([d.blob], d.name || p.item.file.name, { type: d.blob.type || "image/jpeg" });
-    p.item.file = f;
-    renderThumbs();
-    statusEl.textContent = "Кадр обновлён после правки: " + f.name;
-    statusEl.style.color = "var(--ok)";
-  }
-});
+DATA = loadData();
 
-/* ---------- ресайз ---------- */
-function resizeFile(file, target) {
-  if (!target || target <= 0) return Promise.resolve(file);
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const long = Math.max(img.width, img.height);
-      if (long <= target) { resolve(file); return; }
-      const k = target / long;
-      const w = Math.max(1, Math.round(img.width * k));
-      const h = Math.max(1, Math.round(img.height * k));
-      const canvas = document.createElement("canvas");
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, 0, 0, w, h);
-      const isPng = /\.png$/i.test(file.name);
-      const mime = isPng ? "image/png" : "image/jpeg";
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const ext = isPng ? "png" : "jpg";
-          resolve(new File([blob], file.name.replace(/\.[a-z0-9]+$/i, "." + ext), { type:mime }));
-        } else resolve(file);
-      }, mime, 0.85);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-    img.src = url;
-  });
+function persistData() { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+
+function isEmbed(url) { return /rtsp\.me|teslatel|ivideon|tmpk\.net|lanoptic|\/embed/i.test(url || ""); }
+function hasLink(url) { return !!(url && url.trim() && url.indexOf("ссылка") === -1); }
+function bust(url) { return url + (url.indexOf("?") > -1 ? "&" : "?") + "_t=" + Date.now(); }
+function safeName(name) { return (name || "кадр").replace(/[\\/:*?"<>|]/g, "_") + ".jpg"; }
+
+// Превращает ссылки https:// в тексте в кликабельные элементы
+function linkifyBlock(text) {
+  var frag = document.createDocumentFragment();
+  var re = /(https?:\/\/[^\s<>"')]+)/g;
+  var last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+    var a = document.createElement("a");
+    a.href = m[1];
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = m[1];
+    frag.appendChild(a);
+    last = m.index + m[1].length;
+  }
+  if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+  return frag;
 }
 
-/* ---------- снятие EXIF при загрузке ---------- */
-/* JPEG — это цепочка блоков-маркеров. EXIF живёт в служебном блоке APP1: там координаты GPS,
-   дата съёмки и модель камеры. XMP (второй APP1) и IPTC (APP13) тоже могут нести сведения о месте.
-   Функция вырезает эти блоки целиком, сам рисунок не пересжимается и не страдает.
-   Ориентация поворота (как фото снято — вертикально или горизонтально) сохраняется:
-   при необходимости пересобираем минимальный EXIF-блок только с этим флагом. */
-
-function readExifOrientation(tiff) {
-  try {
-    const be = !(tiff[0] === 0x49 && tiff[1] === 0x49);
-    const rd16 = (o) => be ? ((tiff[o] << 8) | tiff[o + 1]) : ((tiff[o] | (tiff[o + 1] << 8)));
-    const rd32 = (o) => be
-      ? (((tiff[o] << 24) | (tiff[o + 1] << 16) | (tiff[o + 2] << 8) | tiff[o + 3]) >>> 0)
-      : (((tiff[o] | (tiff[o + 1] << 8) | (tiff[o + 2] << 16) | (tiff[o + 3] << 24))) >>> 0);
-    const ifdOff = rd32(4);
-    const count = rd16(ifdOff);
-    for (let e = 0; e < count; e++) {
-      const base = ifdOff + 2 + e * 12;
-      if (base + 12 > tiff.length) break;
-      const tag = rd16(base);
-      if (tag === 0x0112) {
-        const v = rd16(base + 8);
-        if (v >= 1 && v <= 8) return v;
-      }
-    }
-  } catch (e) { /* битые метаданные — считаем ориентацию обычной */ }
-  return 1;
+// Домен из ссылки и цепочка иконок: большие с сайта, затем агрегаторы
+function domainOf(url) {
+  var m = (url || "").match(/^(?:https?:)?\/\/([^\/?#]+)/i);
+  return m ? m[1] : "";
 }
-
-function buildExifOrientation(orientation) {
-  // минимальный APP1: "Exif\0\0" + TIFF, где из всех тегов остался только Orientation
-  const out = new Uint8Array(2 + 2 + 6 + 26);
-  out[0] = 0xFF; out[1] = 0xE1;
-  out[2] = 0; out[3] = 34; /* длина блока: 32 данных + 2 самих байта длины */
-  out.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4); /* "Exif\0\0" */
-  out.set([0x49, 0x49, 0x2A, 0x00, 8, 0, 0, 0], 10); /* TIFF: little-endian, IFD0 со смещения 8 */
-  out.set([1, 0], 18); /* в IFD0 один тег */
-  out.set([0x11, 0x01], 20); /* тег 0x0112 — Orientation */
-  out.set([3, 0], 22); /* тип SHORT */
-  out.set([1, 0, 0, 0], 24); /* количество: 1 */
-  out.set([orientation, 0], 28); /* значение + 2 байта добивки */
-  out.set([0, 0, 0, 0], 30); /* следующего IFD нет */
-  return out;
-}
-
-function stripExifFromBytes(bytes) {
-  if (!bytes || bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null; /* не JPEG */
-  const parts = [new Uint8Array([0xFF, 0xD8])];
-  let pos = 2, changed = false, orientation = 1, hadExif = false;
-  while (pos + 4 <= bytes.length) {
-    if (bytes[pos] !== 0xFF) return null; /* структура не та, что ожидали — файл не трогаем */
-    const marker = bytes[pos + 1];
-    if (marker === 0xD9) { parts.push(bytes.subarray(pos, pos + 2)); pos += 2; break; } /* конец файла */
-    if (marker === 0xDA) { parts.push(bytes.subarray(pos)); pos = bytes.length; break; } /* сам рисунок */
-    if (bytes[pos + 2] === 0xFF) return null; /* нулевая длина сегмента — не рискуем */
-    const len = ((bytes[pos + 2] << 8) | bytes[pos + 3]);
-    if (len < 2) return null;
-    const segEnd = pos + 2 + len;
-    if (segEnd > bytes.length) return null;
-    const data = bytes.subarray(pos + 4, segEnd);
-    let drop = false;
-    if (marker === 0xE1 && data.length > 6 && data[0] === 0x45 && data[1] === 0x78 && data[2] === 0x69 && data[3] === 0x66 && data[4] === 0 && data[5] === 0) {
-      hadExif = true; drop = true;
-      orientation = readExifOrientation(data.subarray(6)) || 1;
-    } else if (marker === 0xE1 || marker === 0xED) {
-      drop = true; /* XMP или IPTC/Photoshop */
-    }
-    if (drop) changed = true;
-    else parts.push(bytes.subarray(pos, segEnd));
-    pos = segEnd;
-  }
-  if (!changed) return null; /* вырезать нечего — оригинал остаётся без изменений */
-  if (hadExif && orientation > 1) parts.splice(1, 0, buildExifOrientation(orientation)); /* блок ориентации — сразу после начала JPEG, где его читает любой браузер */
-  return new Blob(parts, { type: "image/jpeg" });
-}
-
-async function maybeStripExif(file) {
-  if (cfg.exif === false || !file) return file;
-  const isJpg = (file.type === "image/jpeg") || (/\.jpe?g$/i.test(file.name || "") && (!file.type || file.type === ""));
-  if (!isJpg) return file; /* PNG, GIF, WEBP не трогаем */
-  try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes[0] !== 0xFF || bytes[1] !== 0xD8) return file;
-    const blob = stripExifFromBytes(bytes);
-    if (!blob) return file;
-    return new File([blob], file.name, { type: "image/jpeg", lastModified: file.lastModified });
-  } catch (e) { return file; } /* любая заминка — отправляем файл как есть */
-}
-
-/* ---------- дата съёмки из EXIF (для пакетной печати) ---------- */
-function fmtExifDate(s) {
-  const m = /(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(s.trim());
-  if (m) return m[3] + "." + m[2] + "." + m[1] + " " + m[4] + ":" + m[5] + (m[6] ? ":" + m[6] : "");
-  const d = /(\d{4})[:\-](\d{2})[:\-](\d{2})/.exec(s.trim());
-  return d ? d[3] + "." + d[2] + "." + d[1] : null;
-}
-function asciiAt(v, off, count) {
-  let s = "";
-  for (let i = 0; i < count; i++) {
-    const ch = v.getUint8(off + i);
-    if (ch === 0) break;
-    s += String.fromCharCode(ch);
-  }
-  return s.trim();
-}
-function findTag(v, ifd, tag, le, tiff) {
-  const cnt = v.getUint16(ifd, le);
-  const sizes = [0,1,1,2,4,8,1,1,2,4,8];
-  for (let i = 0; i < cnt; i++) {
-    const base = ifd + 2 + i * 12;
-    if (v.getUint16(base, le) !== tag) continue;
-    const typeCode = v.getUint16(base + 2, le);
-    const sz = sizes[typeCode] || 0;
-    const c = v.getUint32(base + 4, le);
-    if (sz === 0 || c === 0) return null;
-    const inline = sz * c <= 4;
-    let vo = inline ? base + 8 : tiff + v.getUint32(base + 8, le);
-    if (vo + Math.min(sz * c, 64) > v.byteLength) return null;
-    if (typeCode === 2) return asciiAt(v, vo, sz * c);
-    if (typeCode === 4 && c === 1) return v.getUint32(vo, le);
-    if (typeCode === 3 && c === 1) return v.getUint16(vo, le);
-    return null;
-  }
-  return null;
-}
-function parseExifDate(v, tiff) {
-  try {
-    const le = v.getUint16(tiff) === 0x4949;
-    const ifd0 = tiff + v.getUint32(tiff + 4, le);
-    const exifOff = findTag(v, ifd0, 0x8769, le, tiff);
-    if (typeof exifOff === "number") {
-      const exifIfd = tiff + exifOff;
-      let d = findTag(v, exifIfd, 0x9003, le, tiff); // DateTimeOriginal — дата снимка
-      if (d === null || typeof d !== "string") d = findTag(v, exifIfd, 0x9004, le, tiff);
-      if (typeof d === "string") { const f = fmtExifDate(d); if (f) return f; }
-    }
-    for (const t of [0x9003, 0x9004, 0x0132]) {
-      const d0 = findTag(v, ifd0, t, le, tiff);
-      if (typeof d0 === "string") { const f = fmtExifDate(d0); if (f) return f; }
-    }
-    return null;
-  } catch(e) { return null; }
-}
-async function readExifDate(blob) {
-  try {
-    if (blob.type && blob.type !== "image/jpeg") return null;
-    const v = new DataView(await blob.arrayBuffer());
-    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
-    let off = 2;
-    while (off + 4 < v.byteLength) {
-      if (v.getUint8(off) !== 0xFF) { off++; continue; }
-      const marker = v.getUint8(off + 1);
-      if (marker === 0xFF) { off++; continue; }
-      if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { off += 2; continue; }
-      if (marker === 0xDA) break;
-      const len = v.getUint16(off + 2);
-      if (marker === 0xE1 && v.getUint32(off + 4) === 0x45786966 && v.getUint16(off + 8) === 0x0000) {
-        return parseExifDate(v, off + 10);
-      }
-      off += 2 + len;
-    }
-    return null;
-  } catch(e) { return null; }
-}
-
-/* ---------- пакетная печать даты на кадр ---------- */
-/* Рисует дату в том же стиле, что и редактор: полужирный PT Sans, белый с тенью,
-   правый нижний угол, размер от ширины кадра. Кадр перерисовывается через canvas,
-   поэтому EXIF в нём и так не остаётся. */
-async function stampDateOnFile(file, dateStr) {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth || img.width;
-        canvas.height = img.naturalHeight || img.height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        const fs = Math.max(14, Math.min(72, Math.round(canvas.width / 26)));
-        const pad = Math.max(10, Math.round(canvas.width * 0.03));
-        ctx.font = "700 " + fs + "px \"PT Sans\", Arial, sans-serif";
-        ctx.textAlign = "right";
-        ctx.textBaseline = "alphabetic";
-        ctx.shadowColor = "rgba(0,0,0,.6)";
-        ctx.shadowBlur = Math.round(fs / 5);
-        ctx.shadowOffsetY = 1;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(dateStr, canvas.width - pad, canvas.height - pad);
-        const isPng = /\.png$/i.test(file.name);
-        const mime = isPng ? "image/png" : "image/jpeg";
-        canvas.toBlob((blob) => {
-          if (blob) {
-            const ext = isPng ? ".png" : ".jpg";
-            resolve(new File([blob], file.name.replace(/\.[a-z0-9]+$/i, ext), { type:mime }));
-          } else resolve(file);
-        }, mime, 0.85);
-      } catch (e) { resolve(file); }
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-    img.src = url;
-  });
-}
-async function maybeStampDate(file) {
-  if (cfg.batchStamp !== true || !file) return file;
-  const isJpg = (file.type === "image/jpeg") || (/\.jpe?g$/i.test(file.name || "") && (!file.type || file.type === ""));
-  if (!isJpg) return file; /* дата съёмки есть только у JPEG с EXIF */
-  try {
-    const date = await readExifDate(file);
-    if (!date) return file; /* нет даты — кадр не трогаем */
-    return await stampDateOnFile(file, date);
-  } catch (e) { return file; }
-}
-
-/* ---------- хостинги ---------- */
-async function toBase64(file) {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result).split(",").pop());
-    r.onerror = () => reject(new Error("не удалось прочитать файл"));
-    r.readAsDataURL(file);
-  });
-}
-
-async function uploadImgBB(file, key, albumId, nameBase) {
-  const fd = new FormData();
-  fd.append("key", key);
-  fd.append("image", file, file.name || "photo.jpg");
-  if (albumId) fd.append("album", albumId);
-  if (nameBase) fd.append("name", nameBase);
-  const resp = await fetch("https://api.imgbb.com/1/upload", { method:"POST", body:fd });
-  if (!resp.ok) {
-    let detail = "";
-    try { const j = await resp.json(); detail = (j.error && j.error.message) || ""; } catch(e) {}
-    throw new Error("ImgBB отказал (HTTP " + resp.status + (detail ? ", " + detail : "") + ")");
-  }
-  const j = await resp.json();
-  const link = j && j.data && (j.data.url || (j.data.display_url || ""));
-  if (!link) throw new Error("ImgBB ответил, но без ссылки");
-  return link;
-}
-
-async function uploadImageBan(file, token) {
-  const b64 = await toBase64(file);
-  const resp = await fetch("https://api.imageban.ru/v1", {
-    method:"POST",
-    headers:{ "Authorization":"Bearer " + token, "Content-Type":"application/x-www-form-urlencoded" },
-    body:"image=" + encodeURIComponent(b64)
-  });
-  let j = null;
-  try { j = await resp.json(); } catch(e) {}
-  if (!resp.ok || !j || !j.data || !j.data.link) {
-    const msg = j && j.error ? (j.error.message || j.error) : "";
-    throw new Error("ImageBan отказал (HTTP " + resp.status + (msg ? ", " + msg : "") + ")");
-  }
-  return j.data.link;
-}
-
-let lastPixsafeAt = 0;
-async function uploadPixsafe(file, token) {
-  // PIXSAFE разрешает не чаще одного запроса в 2 секунды на токен — выдерживаем паузу сами
-  const wait = 2000 - (Date.now() - lastPixsafeAt);
-  if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  lastPixsafeAt = Date.now();
-  const fd = new FormData();
-  fd.append("token", token);
-  fd.append("return_type", "direct");
-  fd.append("files[]", file, file.name || "photo.jpg");
-  const resp = await fetch("https://pixsafe.online/api/v1/upload.php", { method:"POST", body:fd });
-  if (!resp.ok) {
-    let detail = "";
-    try { const e = await resp.json(); detail = (e.error && (e.error.message || e.error)) || e.message || ""; } catch(err) {}
-    throw new Error("PIXSAFE отказал (HTTP " + resp.status + (detail ? ", " + detail : "") + ")");
-  }
-  let j = null;
-  try { j = await resp.json(); } catch(e) { throw new Error("PIXSAFE вернул ответ не в формате JSON — проверьте токен"); }
-  const urls = [];
-  (function collect(node) {
-    if (typeof node === "string") { if (/^https?:\/\//i.test(node)) urls.push(node); return; }
-    if (Array.isArray(node)) { node.forEach(collect); return; }
-    if (node && typeof node === "object") { Object.values(node).forEach(collect); }
-  })(j);
-  if (!j || (j.success === false)) {
-    const msg = j && (j.error && (j.error.message || j.error) || j.message);
-    throw new Error("PIXSAFE отказал" + (msg ? ": " + msg : " (успех не подтверждён)"));
-  }
-  const link = urls.find(u => /cdn\.pixsafe\.online/i.test(u) && !/\/(album|a)\//i.test(u)) ||
-               urls.find(u => !/\/(album|a)\//i.test(u)) || urls[0];
-  if (!link) throw new Error("PIXSAFE ответил, но без прямой ссылки на файл");
-  return link;
-}
-
-async function uploadImgUp(file, key) {
-  const fd = new FormData();
-  fd.append("file", file, file.name || "photo.jpg");
-  fd.append("ttl", imgupTtl.value || "0");
-  if (key) fd.append("api_key", key); // ключ необязателен: без него загрузка анонимная
-  const resp = await fetch("https://imgup.ru/api/upload", { method:"POST", body:fd });
-  if (!resp.ok) {
-    let detail = "";
-    try { const e = await resp.json(); detail = (e.error && (e.error.message || e.error)) || e.message || ""; } catch(err) {}
-    throw new Error("ImgUp отказал (HTTP " + resp.status + (detail ? ", " + detail : "") + ")");
-  }
-  let j = null;
-  try { j = await resp.json(); } catch(e) { throw new Error("ImgUp вернул ответ не в формате JSON"); }
-  if (!j || j.ok === false) {
-    const msg = j && (j.error && (j.error.message || j.error) || j.message);
-    throw new Error("ImgUp отказал" + (msg ? ": " + msg : ""));
-  }
-  // API отдаёт адрес миниатюры — полноразмерный адрес перебираем по известной схеме папок
-  const thumb = j.thumb_url || "";
-  if (!thumb) {
-    const u = (typeof j.url === "string" && j.url) || j.download_url || "";
-    if (u) return u;
-    throw new Error("ImgUp ответил без ссылок на файл");
-  }
-  const full = await resolveImgUpFull(thumb);
-  return full || j.url || thumb;
-}
-
-async function resolveImgUpFull(thumb) {
-  const candidates = [
-    thumb.replace("images_small2", "images2"),
-    thumb.replace("images_small2", "images"),
-    thumb.replace("/images_small2/", "/images_large2/")
+function faviconCandidates(url) {
+  var d = domainOf(url);
+  if (!d) return [];
+  return [
+    "https://" + d + "/apple-touch-icon.png",
+    "https://" + d + "/favicon.ico",
+    "https://icons.duckduckgo.com/ip3/" + d + ".ico",
+    "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(d) + "&sz=128",
+    "https://unavatar.io/" + d
   ];
-  const check = (u) => new Promise((ok) => {
-    const i = new Image();
-    i.onload = () => ok({ u, w: i.naturalWidth, h: i.naturalHeight });
-    i.onerror = () => ok(null);
-    i.src = u;
-  });
-  const th = await check(thumb);
-  const tw = th ? th.w : 0, thh = th ? th.h : 0;
-  for (const u of candidates) {
-    if (u === thumb) continue;
-    const r = await check(u);
-    if (r && (r.w > tw || r.h > thh)) return r.u; // полная версия крупнее миниатюры
+}
+function fallbackColor(name) {
+  var h = 0, s = name || "";
+  for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 360; }
+  return "hsl(" + h + ",55%,45%)";
+}
+// Значок сайта слева от названия: картинка по цепочке или цветная буква-заглушка
+function makeFavicon(url) {
+  var d = domainOf(url);
+  var cands = faviconCandidates(url);
+  var img = document.createElement("img");
+  img.className = "fav";
+  img.alt = "";
+  img.title = d;
+  var idx = 0;
+  img.onload = function () {
+    if (img.naturalWidth && img.naturalWidth <= 2) { nextImg(); } // прозрачные 1x1 отбрасываем
+  };
+  function nextImg() {
+    idx++;
+    if (idx < cands.length) { img.src = cands[idx]; } else { img.replaceWith(letter()); }
   }
-  return null;
-}
-
-function keyFor(host) {
-  return host === "ImgBB" ? keyImgbb.value.trim() : (host === "ImageBan" ? keyImageban.value.trim() : (host === "ImgUp" ? keyImgup.value.trim() : keyPixsafe.value.trim()));
-}
-
-/* ---------- очередь хостингов ---------- */
-function hostQueue() {
-  const primary = hostSel.value;
-  const others = ["ImgBB","ImageBan","PIXSAFE","ImgUp"].filter(h => h !== primary);
-  const queue = [primary];
-  if (backupChk.checked) {
-    for (const h of others) if (keyFor(h) || h === "ImgUp") queue.push(h); // ImgUp работает и без ключа
+  function letter() {
+    var sp = document.createElement("span");
+    sp.className = "fav-fallback";
+    sp.style.background = fallbackColor(d);
+    sp.textContent = d ? d.charAt(0).toUpperCase() : "?";
+    sp.title = d;
+    return sp;
   }
-  return queue.filter(h => keyFor(h) || h === "ImgUp" || h === primary);
+  img.onerror = nextImg;
+  if (cands.length) { img.src = cands[0]; } else { return letter(); }
+  return img;
 }
 
-function renamedFile(file, newName) {
-  if (!newName || newName === file.name) return file;
-  try { return new File([file], newName, { type:file.type || "image/jpeg", lastModified:file.lastModified }); }
-  catch(e) { return file; }
+// Перестановка вкладок местами
+function moveTab(i, dir) {
+  var j = i + dir;
+  if (j < 0 || j >= DATA.tabs.length) return;
+  var t = DATA.tabs[i];
+  DATA.tabs[i] = DATA.tabs[j];
+  DATA.tabs[j] = t;
+  if (activeTab === i) activeTab = j;
+  else if (activeTab === j) activeTab = i;
+  persistData();
+  try { localStorage.setItem(TAB_KEY, String(activeTab)); } catch (e) {}
+  buildNav();
+  buildContent();
 }
 
-async function uploadOne(file, target, finalName) {
-  const renamed = renamedFile(file, finalName);
-  const resized = await resizeFile(renamed, target);
-  const stamped = await maybeStampDate(resized);
-  const clean = await maybeStripExif(stamped);
-  const queue = hostQueue();
-  const errors = [];
-  for (let i = 0; i < queue.length; i++) {
-    const host = queue[i];
-    const key = keyFor(host);
-    if (!key && host !== "ImgUp") { errors.push(host + ": не заполнен ключ"); continue; }
-    try {
-      if (host === "ImgBB") return { url: await uploadImgBB(clean, key, albumBox.value.trim(), (stamped.name || "").replace(/\.[^.]+$/, "")), host };
-      if (host === "ImageBan") return { url: await uploadImageBan(clean, key), host };
-      if (host === "ImgUp") return { url: await uploadImgUp(clean, key), host };
-      return { url: await uploadPixsafe(clean, key), host };
-    } catch(e) {
-      const isCors = e instanceof TypeError;
-      errors.push(host + ": " + (isCors ? "запрос заблокирован браузером (CORS) или нет сети" : e.message));
+function buildNav() {
+  var nav = document.getElementById("mainNav");
+  nav.innerHTML = ""; // пересобираем панель заново, чтобы кнопки не дублировались
+  var admin = document.body.classList.contains("admin");
+  DATA.tabs.forEach(function (tab, i) {
+    if (admin) {
+      var left = document.createElement("button");
+      left.className = "tab-move admin-only";
+      left.textContent = "◀";
+      left.title = "Сдвинуть вкладку влево";
+      left.addEventListener("click", function () { moveTab(i, -1); });
+      nav.appendChild(left);
     }
-  }
-  throw new Error(errors.join("; "));
-}
-
-/* ---------- отправка ---------- */
-uploadBtn.addEventListener("click", async () => {
-  const marked = files.filter(f => f.checked);
-  if (!marked.length) return;
-
-  let target = 0;
-  if (cfg.resize !== false && sizeSel.value !== "0") {
-    if (sizeSel.value === "custom") {
-      const v = parseInt(customSize.value, 10);
-      if (v >= 100) target = v;
-    } else {
-      target = parseInt(sizeSel.value, 10) || 0;
-    }
-  }
-
-  const names = marked.map((it, idx) => buildNameFor(idx, it.file.name));
-
-  uiToCfg(); saveCfg();
-  uploadBtn.disabled = true;
-  resultBox.textContent = "";
-  resultWrap.hidden = true;
-  copyBtn.disabled = false;
-  progress.hidden = false;
-  progressFill.style.width = "0%";
-  progressText.textContent = "Подготовка…";
-
-  const lines = [];
-  let done = 0;
-  for (let i = 0; i < marked.length; i++) {
-    const item = marked[i];
-    done++;
-    const pct = Math.round((done - 1) * 100 / marked.length);
-    progressFill.style.width = pct + "%";
-    progressText.textContent = "Файл " + done + " из " + marked.length + "…";
-    statusEl.textContent = "Файл " + done + " из " + marked.length + "…";
-    const name = item.file.name;
-    try {
-      const { url, host } = await uploadOne(item.file, target, names[i]);
-      const code = "[img]" + url + "[/img]";
-      lines.push({ name, ok:true, code, url, host });
-      const div = document.createElement("div");
-      div.className = "line ok";
-      const fn = document.createElement("span"); fn.className = "fname"; fn.textContent = name + " — " + host;
-      div.appendChild(fn);
-      div.appendChild(document.createTextNode(code));
-      resultBox.appendChild(div);
-      const draft = loadDraft();
-      draft.push({ code, url, name, host, ts: Date.now() });
-      saveDraft(draft);
-      renderDraft();
-    } catch(e) {
-      const div = document.createElement("div");
-      div.className = "line err";
-      div.textContent = "Ошибка при обработке " + name + ": " + e.message;
-      resultBox.appendChild(div);
-    }
-    progressFill.style.width = Math.round(done * 100 / marked.length) + "%";
-  }
-
-  const okCount = lines.filter(l => l.ok).length;
-  statusEl.textContent = okCount === marked.length
-    ? "Готово: " + okCount + " из " + marked.length + "."
-    : "Готово: " + okCount + " из " + marked.length + " (с ошибками).";
-  statusEl.style.color = okCount === marked.length ? "var(--ok)" : "var(--danger)";
-  resultWrap.hidden = false;
-  uploadBtn.disabled = false;
-  progressText.textContent = "Загрузка завершена.";
-
-  if (okCount && autoCopyChk.checked) {
-    copyAll();
-  }
-});
-
-function copyAll() {
-  const text = Array.from(resultBox.querySelectorAll(".line.ok"))
-    .map(d => d.textContent.replace(/^[^[]*/, "")).join("\n\n");
-  if (!text) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      statusEl.textContent = "bb-коды скопированы в буфер обмена.";
-      statusEl.style.color = "var(--ok)";
-    }).catch(() => { copyBtn.textContent = "Выделено — нажмите Ctrl+C"; selectAll(); });
-  } else { copyBtn.textContent = "Выделено — нажмите Ctrl+C"; selectAll(); }
-}
-function selectAll() {
-  const range = document.createRange();
-  range.selectNodeContents(resultBox);
-  const sel = window.getSelection();
-  sel.removeAllRanges(); sel.addRange(range);
-}
-copyBtn.addEventListener("click", copyAll);
-
-/* ---------- черновик отчёта ---------- */
-const DRAFT_KEY = "kadpostDraft";
-function loadDraft() {
-  try { const a = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]"); return Array.isArray(a) ? a : []; }
-  catch(e) { return []; }
-}
-function saveDraft(arr) {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(arr.slice(-500))); } catch(e) {}
-}
-function renderDraft() {
-  const arr = loadDraft();
-  draftCount.textContent = arr.length ? "(" + arr.length + ")" : "(пусто)";
-  draftList.innerHTML = "";
-  if (!arr.length) {
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.style.margin = "8px 0 0";
-    p.textContent = "Здесь появятся bb-коды успешных загрузок.";
-    draftList.appendChild(p);
-    draftCopyBtn.disabled = true;
-    draftClearBtn.disabled = true;
-    return;
-  }
-  draftCopyBtn.disabled = false;
-  draftClearBtn.disabled = false;
-  arr.forEach((entry, idx) => {
-    const div = document.createElement("div");
-    div.className = "line ok";
-    const fn = document.createElement("span");
-    fn.className = "fname";
-    const dt = entry.ts ? new Date(entry.ts).toLocaleString("ru-RU", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
-    fn.textContent = entry.name + (entry.host ? " — " + entry.host : "") + (dt ? " · " + dt : "");
-    div.appendChild(fn);
-    div.appendChild(document.createTextNode(entry.code));
-    const del = document.createElement("button");
-    del.type = "button";
-    del.style.marginLeft = "8px";
-    del.style.fontSize = "12px";
-    del.style.padding = "2px 8px";
-    del.style.borderRadius = "6px";
-    del.style.border = "1px solid var(--line)";
-    del.style.background = "var(--soft)";
-    del.style.color = "var(--accent-dark)";
-    del.style.cursor = "pointer";
-    del.title = "Убрать из черновика";
-    del.textContent = "×";
-    del.addEventListener("click", () => {
-      const arr2 = loadDraft();
-      arr2.splice(idx, 1);
-      saveDraft(arr2);
-      renderDraft();
+    var b = document.createElement("button");
+    b.className = "tab" + (i === activeTab ? " active" : "");
+    b.textContent = tab.title;
+    b.addEventListener("click", function () {
+      activeTab = i;
+      lastAuto = Date.now(); // отсчёт автообновления заново при переключении
+      try { localStorage.setItem(TAB_KEY, String(i)); } catch (e) {}
+      buildNav();
+      buildContent();
     });
-    div.appendChild(del);
-    draftList.appendChild(div);
+    nav.appendChild(b);
+    if (admin) {
+      var right = document.createElement("button");
+      right.className = "tab-move admin-only";
+      right.textContent = "▶";
+      right.title = "Сдвинуть вкладку вправо";
+      right.addEventListener("click", function () { moveTab(i, 1); });
+      nav.appendChild(right);
+    }
   });
+  var add = document.createElement("button");
+  add.id = "addTabBtn";
+  add.className = "admin-only";
+  add.textContent = "+ Вкладка";
+  add.addEventListener("click", function () {
+    var t = prompt("Название новой вкладки:");
+    if (!t || !t.trim()) return;
+    DATA.tabs.push({ title: t.trim(), refresh: 0, items: [] });
+    activeTab = DATA.tabs.length - 1;
+    persistData();
+    try { localStorage.setItem(TAB_KEY, String(activeTab)); } catch (e) {}
+    buildNav();
+    buildContent();
+  });
+  nav.appendChild(add);
+  // Кнопка настроек видна только когда админ-режим уже открыт (закрыть его можно этой кнопкой).
+  // Гостям панель не показывается: админ-режим открывается секретным жестом — 5 быстрых тапов по часам.
+  if (admin) {
+    var st = document.createElement("button");
+    st.id = "settingsBtn";
+    st.classList.add("on");
+    st.textContent = "Закрыть настройки";
+    st.addEventListener("click", function () {
+      document.body.classList.toggle("admin");
+      buildNav();
+      buildContent();
+    });
+    nav.appendChild(st);
+  }
 }
-draftCopyBtn.addEventListener("click", () => {
-  const text = loadDraft().map(e => e.code).join("\n\n");
-  if (!text) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      statusEl.textContent = "Черновик скопирован в буфер обмена.";
-      statusEl.style.color = "var(--ok)";
-    }).catch(() => { draftCopyBtn.textContent = "Не удалось скопировать"; });
-  } else { draftCopyBtn.textContent = "Выделено — нажмите Ctrl+C"; selectAllOn(draftList); }
-});
-function selectAllOn(node) {
-  const range = document.createRange();
-  range.selectNodeContents(node);
-  const sel = window.getSelection();
-  sel.removeAllRanges(); sel.addRange(range);
-}
-draftClearBtn.addEventListener("click", () => {
-  if (!confirm("Удалить все bb-коды из черновика?")) return;
-  saveDraft([]);
-  renderDraft();
-});
-renderDraft();
 
-/* ---------- появление секций ---------- */
-const io = new IntersectionObserver((entries) => {
-  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("shown"); io.unobserve(en.target); } });
-}, { threshold:0.15 });
-document.querySelectorAll(".fadeIn").forEach(el => io.observe(el));
-</script>
-<script>
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function(){}); });
+function updateCounter() {
+  var tab = DATA.tabs[activeTab];
+  var el = document.getElementById("counter");
+  if (tab && el) { el.textContent = "Вкладка: " + tab.title + " · " + tab.items.length + " камер"; }
 }
+
+function buildContent() {
+  var host = document.getElementById("pagesHost");
+  host.innerHTML = "";
+  var tab = DATA.tabs[activeTab];
+  if (!tab) { activeTab = 0; tab = DATA.tabs[0]; }
+  pageRefreshFns = [];
+  updateCounter();
+
+  var page = document.createElement("div");
+  page.className = "page active";
+
+  if (document.body.classList.contains("admin")) {
+    var ta = document.createElement("div");
+    ta.className = "tab-admin admin-only";
+    var lbl = document.createElement("span");
+    lbl.textContent = "Вкладка: " + tab.title;
+    var ren = document.createElement("button");
+    ren.textContent = "Переименовать вкладку";
+    ren.addEventListener("click", function () {
+      var t = prompt("Новое название вкладки:", tab.title);
+      if (t && t.trim()) { tab.title = t.trim(); persistData(); buildNav(); buildContent(); }
+    });
+    var del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "Удалить вкладку";
+    del.addEventListener("click", function () {
+      if (!confirm("Удалить вкладку «" + tab.title + "» вместе со всеми теплоходами?")) return;
+      DATA.tabs.splice(activeTab, 1);
+      if (!DATA.tabs.length) DATA.tabs.push({ title: "Новая вкладка", refresh: 0, items: [] });
+      activeTab = 0;
+      persistData();
+      buildNav();
+      buildContent();
+    });
+    var autoLbl = document.createElement("label");
+    autoLbl.textContent = "Автообновление, сек (0 — выкл): ";
+    var autoIn = document.createElement("input");
+    autoIn.className = "num";
+    autoIn.type = "number";
+    autoIn.min = "0";
+    autoIn.value = tab.refresh || 0;
+    var autoBtn = document.createElement("button");
+    autoBtn.textContent = "Задать";
+    autoBtn.addEventListener("click", function () {
+      var v = parseInt(autoIn.value, 10);
+      if (isNaN(v) || v < 0) v = 0;
+      tab.refresh = v;
+      lastAuto = Date.now();
+      persistData();
+      buildContent();
+    });
+    ta.appendChild(lbl);
+    ta.appendChild(ren);
+    ta.appendChild(del);
+    ta.appendChild(autoLbl);
+    ta.appendChild(autoIn);
+    ta.appendChild(autoBtn);
+
+    // Текст вкладки: виден всем посетителям, ссылки https:// кликабельны
+    var textRow = document.createElement("div");
+    textRow.className = "tab-text-edit";
+    var txtLbl = document.createElement("label");
+    txtLbl.textContent = "Текст на вкладке (адреса https:// сами станут кликабельными):";
+    var txtArea = document.createElement("textarea");
+    txtArea.rows = 7;
+    txtArea.value = tab.text || "";
+    var txtBtn = document.createElement("button");
+    txtBtn.textContent = "Сохранить текст";
+    txtBtn.addEventListener("click", function () {
+      tab.text = txtArea.value;
+      persistData();
+      buildContent();
+    });
+    textRow.appendChild(txtLbl);
+    textRow.appendChild(txtArea);
+    textRow.appendChild(txtBtn);
+    ta.appendChild(textRow);
+    page.appendChild(ta);
+  }
+
+  // Текстовый блок вкладки — над карточками
+  if (tab.text && tab.text.trim()) {
+    var tb = document.createElement("div");
+    tb.className = "tab-text";
+    tb.appendChild(linkifyBlock(tab.text));
+    page.appendChild(tb);
+  }
+
+  if (!tab.items.length) {
+    var note = document.createElement("div");
+    note.className = "empty-note";
+    note.textContent = document.body.classList.contains("admin")
+      ? "Пока пусто. Добавьте теплоход ниже."
+      : "Пока пусто.";
+    page.appendChild(note);
+  }
+
+  tab.items.forEach(function (item) {
+    var box = document.createElement("div");
+    box.className = "ship";
+
+    var h = document.createElement("h3");
+    h.appendChild(makeFavicon(item.link));
+    var nameSpan = document.createElement("span");
+    nameSpan.textContent = item.name;
+    h.appendChild(nameSpan);
+    box.appendChild(h);
+
+    var player = document.createElement("div");
+    player.className = "player";
+    player.innerHTML = '<div class="placeholder">Кадр не загружен</div>';
+    box.appendChild(player);
+
+    if (!hasLink(item.link)) {
+      var nl = document.createElement("div");
+      nl.className = "no-link";
+      nl.textContent = "Ссылка пока не подключена";
+      box.appendChild(nl);
+    }
+
+    var controls = document.createElement("div");
+    controls.className = "controls";
+    var input = document.createElement("input");
+    input.placeholder = "адрес потока";
+    input.value = item.link || "";
+    var refBtn = document.createElement("button");
+    refBtn.className = "secondary";
+    var actBtn = document.createElement("button");
+    var fsBtn = document.createElement("button");
+    controls.appendChild(input);
+    controls.appendChild(refBtn);
+    controls.appendChild(actBtn);
+    controls.appendChild(fsBtn);
+    box.appendChild(controls);
+
+    var adminRow = document.createElement("div");
+    adminRow.className = "admin-row admin-only";
+    var nameIn = document.createElement("input");
+    nameIn.className = "name";
+    nameIn.value = item.name;
+    var saveBtn = document.createElement("button");
+    saveBtn.textContent = "Сохранить изменения";
+    var delBtn = document.createElement("button");
+    delBtn.className = "danger";
+    delBtn.textContent = "Удалить";
+    adminRow.appendChild(nameIn);
+    adminRow.appendChild(saveBtn);
+    adminRow.appendChild(delBtn);
+    box.appendChild(adminRow);
+
+    var status = document.createElement("div");
+    status.className = "status";
+    box.appendChild(status);
+
+    function currentUrl() { return input.value.trim(); }
+    function mode() { return currentUrl() && isEmbed(currentUrl()) ? "embed" : "image"; }
+
+    function refreshLabels() {
+      if (mode() === "embed") {
+        refBtn.textContent = "Обновить плеер";
+        actBtn.textContent = "Открыть в новом окне";
+        actBtn.className = "";
+      } else {
+        refBtn.textContent = "Обновить кадр";
+        actBtn.textContent = "Скачать";
+        actBtn.className = "download";
+      }
+      fsBtn.textContent = "⛶ Полный экран";
+    }
+    refreshLabels();
+    input.addEventListener("input", refreshLabels);
+
+    function showImage(url) {
+      player.innerHTML = "";
+      var img = document.createElement("img");
+      img.alt = item.name;
+      img.onload = function () { status.textContent = "Кадр загружен · " + nowStr(); };
+      img.onerror = function () { status.textContent = "Кадр не загрузился — проверьте адрес или доступность камеры"; };
+      img.src = url;
+      player.appendChild(img);
+    }
+    function showEmbed(url) {
+      player.innerHTML = "";
+      var fr = document.createElement("iframe");
+      fr.src = url;
+      fr.allow = "fullscreen";
+      player.appendChild(fr);
+      status.textContent = "Плеер загружен";
+    }
+
+    refBtn.addEventListener("click", function () {
+      var url = currentUrl();
+      if (!url) { status.textContent = "Введите адрес потока"; return; }
+      refreshLabels();
+      if (mode() === "embed") { showEmbed(bust(url)); } else { showImage(bust(url)); }
+    });
+
+    pageRefreshFns.push(function () {
+      var url = currentUrl();
+      if (!url || !hasLink(url)) return;
+      if (mode() === "embed") { showEmbed(bust(url)); } else { showImage(bust(url)); }
+    });
+
+    actBtn.addEventListener("click", function () {
+      var url = currentUrl();
+      if (!url) { status.textContent = "Введите адрес потока"; return; }
+      if (mode() === "embed") { window.open(url, "_blank"); return; }
+      fetch(url, { mode: "cors" }).then(function (r) {
+        if (!r.ok) throw 0;
+        return r.blob();
+      }).then(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = safeName(item.name);
+        a.click();
+        URL.revokeObjectURL(a.href);
+        status.textContent = "Кадр сохранён в «Загрузки»";
+      }).catch(function () {
+        window.open(url, "_blank");
+        status.textContent = "Прямое сохранение недоступно — кадр открыт в новой вкладке, сохраните его правой кнопкой: «Сохранить картинку как...»";
+      });
+    });
+
+    // Полноэкранный режим — только по отдельной кнопке
+    fsBtn.addEventListener("click", function () {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (player.requestFullscreen) {
+        try {
+          var p = player.requestFullscreen();
+          if (p && p.catch) p.catch(function () { status.textContent = "Браузер не разрешил полноэкранный режим"; });
+        } catch (e) { status.textContent = "Браузер не разрешил полноэкранный режим"; }
+      } else {
+        status.textContent = "Полноэкранный режим не поддерживается этим браузером";
+      }
+    });
+
+    saveBtn.addEventListener("click", function () {
+      item.name = nameIn.value.trim() || item.name;
+      item.link = input.value.trim();
+      persistData();
+      buildContent();
+    });
+
+    delBtn.addEventListener("click", function () {
+      if (!confirm("Удалить «" + item.name + "»?")) return;
+      tab.items.splice(tab.items.indexOf(item), 1);
+      persistData();
+      buildContent();
+    });
+
+    if (hasLink(item.link)) {
+      if (isEmbed(item.link)) { showEmbed(item.link); } else { showImage(item.link); }
+    }
+
+    page.appendChild(box);
+  });
+
+  if (document.body.classList.contains("admin")) {
+    var add = document.createElement("div");
+    add.className = "add-row admin-only";
+    var t = document.createElement("div");
+    t.className = "title";
+    t.textContent = "Добавить теплоход на вкладку «" + tab.title + "»";
+    var nIn = document.createElement("input");
+    nIn.placeholder = "название теплохода";
+    var lIn = document.createElement("input");
+    lIn.placeholder = "ссылка на камеру или плеер (можно оставить пустой)";
+    var addBtn = document.createElement("button");
+    addBtn.textContent = "Добавить теплоход";
+    add.appendChild(t);
+    add.appendChild(nIn);
+    add.appendChild(lIn);
+    add.appendChild(addBtn);
+    addBtn.addEventListener("click", function () {
+      var nm = nIn.value.trim();
+      if (!nm) { nIn.focus(); return; }
+      tab.items.push({ name: nm, link: lIn.value.trim() });
+      persistData();
+      buildContent();
+    });
+    page.appendChild(add);
+  }
+
+  host.appendChild(page);
+}
+
+function nowStr() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+
+// ---------- ЧАСЫ ----------
+setInterval(function () {
+  var el = document.getElementById("clock");
+  if (el) { el.textContent = nowStr(); }
+}, 1000);
+
+// ---------- СЕКРЕТНЫЙ ВХОД В НАСТРОЙКИ: 5 быстрых тапов по часам ----------
+// Гостям панель настроек не видна. 5 нажатий на часы за 2 секунды — и режим настроек откроется
+// (или закроется, если он уже открыт). После перезагрузки страницы настройки снова скрыты.
+var secretTaps = 0, secretTimer = null, secretFlash = null;
+document.getElementById("clock").addEventListener("click", function () {
+  secretTaps++;
+  clearTimeout(secretTimer);
+  secretTimer = setTimeout(function () { secretTaps = 0; }, 2000);
+  var el = document.getElementById("clock");
+  el.style.color = "#5fa8d3";
+  clearTimeout(secretFlash);
+  secretFlash = setTimeout(function () { el.style.color = ""; }, 150);
+  if (secretTaps >= 5) {
+    secretTaps = 0;
+    document.body.classList.toggle("admin");
+    buildNav();
+    buildContent();
+  }
+});
+
+// ---------- АВТООБНОВЛЕНИЕ ----------
+setInterval(function () {
+  var tab = DATA.tabs[activeTab];
+  if (!tab || !tab.refresh || tab.refresh < 1) return;
+  var now = Date.now();
+  if (now - lastAuto >= tab.refresh * 1000) {
+    lastAuto = now;
+    pageRefreshFns.forEach(function (f) { f(); });
+  }
+}, 1000);
+
+// ---------- ПАНЕЛЬ: обновить всё, ночь ----------
+document.getElementById("refreshAllBtn").addEventListener("click", function () {
+  lastAuto = Date.now();
+  pageRefreshFns.forEach(function (f) { f(); });
+});
+
+function applyDark(on) {
+  document.body.classList.toggle("dark", on);
+  var b = document.getElementById("nightBtn");
+  if (b) {
+    b.textContent = on ? "День" : "Ночь";
+    b.classList.toggle("night-on", on);
+  }
+}
+applyDark(localStorage.getItem(DARK_KEY) === "1");
+document.getElementById("nightBtn").addEventListener("click", function () {
+  var on = !document.body.classList.contains("dark");
+  applyDark(on);
+  try { localStorage.setItem(DARK_KEY, on ? "1" : "0"); } catch (e) {}
+});
+
+// ---------- ЭКСПОРТ И ИМПОРТ (видны только в режиме настроек) ----------
+document.getElementById("exportBtn").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kamery-data.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("importBtn").addEventListener("click", function () {
+  document.getElementById("importInput").click();
+});
+document.getElementById("importInput").addEventListener("change", function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var d = JSON.parse(reader.result);
+      if (!d || !d.tabs || !d.tabs.length) throw new Error("bad");
+      DATA = d;
+      activeTab = 0;
+      persistData();
+      buildNav();
+      buildContent();
+      alert("Список камер восстановлен: " + DATA.tabs.length + " вкладок.");
+    } catch (err) {
+      alert("Не удалось прочитать файл: это должен быть файл kamery-data.json, сохранённый кнопкой «Экспорт».");
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = "";
+});
+
+// ---------- СТАРТ ----------
+var savedTab = parseInt(localStorage.getItem(TAB_KEY), 10);
+if (!isNaN(savedTab) && savedTab >= 0 && savedTab < DATA.tabs.length) { activeTab = savedTab; }
+buildNav();
+buildContent();
+
+// ---------- SERVICE WORKER (нужен, чтобы сайт можно было установить как приложение) ----------
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
 </script>
 </body>
 </html>
