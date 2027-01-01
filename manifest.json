@@ -2,6 +2,8 @@
   "name": "Камеры речных круизных теплоходов",
   "short_name": "Камеры",
   "description": "Кадры с камер речных круизных теплоходов: МТФ, Созвездие, береговые камеры и другие.",
+  "lang": "ru",
+  "id": "/ships/",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#eef1f5",
