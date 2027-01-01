@@ -117,11 +117,11 @@ var DEFAULT_DATA = {
         },
         {
           "name": "Сергей Есенин",
-          "link": ""
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Esenin"
         },
         {
           "name": "Николай Карамзин",
-          "link": ""
+          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Karamzin"
         },
         {
           "name": "И.А.Крылов",
@@ -257,7 +257,14 @@ function loadData() {
 }
 DATA = loadData();
 
-function persistData() { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+function persistData() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(DATA));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 function isEmbed(url) { return /rtsp\.me|teslatel|ivideon|tmpk\.net|lanoptic|\/embed/i.test(url || ""); }
 function hasLink(url) { return !!(url && url.trim() && url.indexOf("ссылка") === -1); }
@@ -657,7 +664,10 @@ function buildContent() {
     saveBtn.addEventListener("click", function () {
       item.name = nameIn.value.trim() || item.name;
       item.link = input.value.trim();
-      persistData();
+      if (!persistData()) {
+        status.textContent = "Не удалось сохранить: хранилище браузера недоступно";
+        return;
+      }
       buildContent();
     });
 
