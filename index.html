@@ -39,6 +39,8 @@
   .strip .counter { margin-right:auto; }
   .strip button { background:var(--panel-btn); color:#fff; border:none; padding:7px 12px; font-size:13px; border-radius:6px; cursor:pointer; }
   .strip button.night-on { background:#5fa8d3; }
+  .strip a.apk-link { background:var(--panel-btn); color:#fff; padding:7px 12px; font-size:13px; border-radius:6px; text-decoration:none; }
+  .strip a.apk-link:hover { filter:brightness(1.15); }
   .strip input { display:none; }
   .admin-hide { display:none; }
   body.admin .admin-hide { display:inline-block; }
@@ -89,6 +91,7 @@
     <span class="counter" id="counter"></span>
     <button id="refreshAllBtn">Обновить всё</button>
     <button id="nightBtn">Ночь</button>
+    <a class="apk-link" href="Kamery.apk" download title="Скачать приложение для Android">Приложение Android</a>
     <button id="exportBtn" class="admin-hide">Экспорт</button>
     <button id="importBtn" class="admin-hide">Импорт</button>
     <input type="file" id="importInput" accept=".json,application/json">
@@ -117,11 +120,11 @@ var DEFAULT_DATA = {
         },
         {
           "name": "Сергей Есенин",
-          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Esenin"
+          "link": ""
         },
         {
           "name": "Николай Карамзин",
-          "link": "https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Karamzin"
+          "link": ""
         },
         {
           "name": "И.А.Крылов",
@@ -241,7 +244,7 @@ var DEFAULT_DATA = {
       "title": "Ссылки на другие камеры",
       "refresh": 0,
       "items": [],
-      "text": "\nВалаам. https://valaam.ru/camera/\n\nКоломна. https://inkotel.ru/veb-kamery/\n\nСамара. https://www.geocam.ru/online/samara-ptz/\n\nАстрахань. https://astrakhan.su/map/?camera=all\n\nПетрозаводск. https://forpost.sampo.ru/\n\n Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/\n\nhttps://gorod-kimry.ru/media/camera/...naberezhnaya2/\n\nХлебниковский затон. http://192.166.235.229:8090/\n\nГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.\n\nМТФ - Дислокация на карте - https://www.mosturflot.ru/electronic...6fn28256281725\n\nСОЗВЕЗДИЕ - Где должны быть теплоходы можно смотреть на сайте Созвездия https://old.infoflot.com/\n\nВодоход - Табло прибытий и отправлений - https://vodohod.com/for-travellers/a...-booked/board/\n"
+      "text": "\nВалаам. https://valaam.ru/camera/\n\nКоломна. https://inkotel.ru/veb-kamery/\n\nСамара. https://www.geocam.ru/online/samara-ptz/\n\nАстрахань. https://astrakhan.su/map/?camera=all\n\nПетрозаводск. https://forpost.sampo.ru/\n\n Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/\n\nhttps://gorod-kimry.ru/media/camera/...naberezhnaya2/\n\nГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.\n\nМТФ - Дислокация на карте - https://www.mosturflot.ru/electronic...6fn28256281725\n\nСОЗВЕЗДИЕ - Где должны быть теплоходы можно смотреть на сайте Созвездия https://old.infoflot.com/\n\nВодоход - Табло прибытий и отправлений - https://vodohod.com/for-travellers/a...-booked/board/\n"
     }
   ]
 };
@@ -502,14 +505,6 @@ function buildContent() {
     textRow.appendChild(txtArea);
     textRow.appendChild(txtBtn);
     ta.appendChild(textRow);
-
-    // Подсказка для вкладок, список которых приходит из links.txt
-    if (tab.title === "Береговые камеры" || tab.title === "Ссылки на другие камеры") {
-      var linksHint = document.createElement("div");
-      linksHint.className = "empty-note";
-      linksHint.textContent = "Список этой вкладки приходит из файла links.txt: правьте список в файле на GitHub, правки здесь затираются при каждой загрузке страницы.";
-      ta.appendChild(linksHint);
-    }
     page.appendChild(ta);
   }
 
@@ -829,50 +824,6 @@ buildContent();
 
 // ---------- SERVICE WORKER (нужен, чтобы сайт можно было установить как приложение) ----------
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
-
-// ---------- СПИСОК КАМЕР ИЗ ФАЙЛА links.txt ----------
-// Файл лежит рядом со страницей и правится в любом блокноте.
-// Строка «# БЕРЕГОВЫЕ КАМЕРЫ» открывает список береговых камер,
-// строка «# ДРУГИЕ КАМЕРЫ» — список ссылок. Каждая камера — одна строка: «Название. адрес».
-function parseLinksTxt(txt) {
-  var res = { shore: [], other: [] };
-  var cur = null;
-  txt.split(/\r\n|\r|\n/).forEach(function (line) {
-    var t = line.trim();
-    if (!t) { if (cur === "other") res.other.push(""); return; }
-    if (t.charAt(0) === "#") {
-      var up = t.slice(1).trim().toUpperCase();
-      cur = up.indexOf("БЕРЕГО") === 0 ? "shore" : (up.indexOf("ДРУГИ") === 0 ? "other" : cur);
-      return;
-    }
-    if (cur === "shore") {
-      var p = t.indexOf("http");
-      if (p < 0) return;
-      var name = t.slice(0, p).replace(/[.,;:!\s\-—–]+$/, "").trim();
-      res.shore.push({ name: name, link: t.slice(p).trim() });
-    } else if (cur === "other") {
-      res.other.push(line);
-    }
-  });
-  return res;
-}
-
-function applyLinksTxt(txt) {
-  var t = parseLinksTxt(txt);
-  var touched = false;
-  DATA.tabs.forEach(function (tab) {
-    if (tab.title === "Береговые камеры" && t.shore.length) { tab.items = t.shore; touched = true; }
-    if (tab.title === "Ссылки на другие камеры" && t.other.length) { tab.text = t.other.join("\n"); touched = true; }
-  });
-  if (touched) { buildNav(); buildContent(); }
-}
-
-if (location.protocol === "http:" || location.protocol === "https:") {
-  fetch("links.txt", { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-    .then(applyLinksTxt)
-    .catch(function () { /* файла нет — работает вшитый запасной список */ });
-}
 </script>
 </body>
 </html>
