@@ -25,13 +25,12 @@
 Северная сказка, https://watcher.teslatel.ru/vsaas/embed/severnaya.skazka-b44bd18362?dvr=false&token=m031MGORB1uz2Ea5ljQbciyS
 
 # Другие теплоходы
-Федор Достоевский,
-Валерий Чкалов,
+Федор Достоевский, https://watcher.teslatel.ru/vsaas/embed/dostoevskij-938db16d75?dvr=false&token=KppFoEmClNLQajV5T1P4Bi8f
+Валерий Чкалов, https://watcher.teslatel.ru/vsaas/embed/chkalov-0486584222?dvr=false&token=6ZcTasr08hRsGDamhnuxrcYv
 
 # Береговые камеры
 Мышкин, https://open.ivideon.com/embed/v2/?server=100-VaNTjlyNbqQHRURxZ6jSSW&camera=0&width=&height=&lang=ru&ap=&noibw=
-Дубна,
-https://cctv.tmpk.net/dubna.bogolyubova.16k2...na.sajt-7391473ce6/embed.html?autoplay=false&play_duration=600&token=3.wd_jz8txAAAAAAAAAAEABh7pwDgdfadUC_Y_qOUj1t8G0e32paaQIqpi
+Дубна, https://cctv.tmpk.net/dubna.bogolyubova.16k2...na.sajt-7391473ce6/embed.html?autoplay=false&play_duration=600&token=3.wd_jz8txAAAAAAAAAAEABh7pwDgdfadUC_Y_qOUj1t8G0e32paaQIqpi
 Красное-на-Волге, https://open.ivideon.com/embed/v2/?server=100-Ej6OesMGiiNZpS4pTkqjT0&camera=196608&width=&height=&lang=ru
 Кимры, https://video.lanoptic.ru/site/embed.html?id=625&html5=true&logo=&w=100%&h=100%&ids=
 
