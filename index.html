@@ -257,47 +257,14 @@ function loadData() {
 }
 DATA = loadData();
 
-// ---------- ВНЕШНИЙ СПИСОК: вкладки «Береговые камеры» и «Ссылки на другие» читаются из файла links.json ----------
-// Чтобы добавить камеру, отредактируйте links.json в репозитории на GitHub — код страницы править не нужно.
-function findTab(title) {
-  for (var i = 0; i < DATA.tabs.length; i++) { if (DATA.tabs[i].title === title) return DATA.tabs[i]; }
-  return null;
-}
-function setTabItems(title, items) {
-  var t = findTab(title);
-  if (!t) { t = { title: title, refresh: 0, items: [] }; DATA.tabs.push(t); }
-  t.items = items;
-  t.id = "external";
-}
-function setTabText(title, text) {
-  var t = findTab(title);
-  if (!t) { t = { title: title, refresh: 0, items: [] }; DATA.tabs.push(t); }
-  t.text = text;
-  t.id = "external";
-}
-function applyLinksFile(d) {
+function persistData() {
   try {
-    if (!d) return;
-    var shore = d["Береговые камеры"];
-    if (shore && shore.length) {
-      var items = [];
-      shore.forEach(function (row) {
-        var name = row["Название"], link = row["Ссылка"];
-        if (name && link) items.push({ name: String(name), link: String(link) });
-      });
-      if (items.length) setTabItems("Береговые камеры", items);
-    }
-    if (d["Ссылки на другие камеры"]) setTabText("Ссылки на другие камеры", String(d["Ссылки на другие камеры"]));
-    buildNav();
-    buildContent();
-  } catch (e) {}
+    localStorage.setItem(STORE_KEY, JSON.stringify(DATA));
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
-fetch("links.json?_t=" + Date.now(), { cache: "no-store" })
-  .then(function (r) { return r.ok ? r.json() : null; })
-  .then(applyLinksFile)
-  .catch(function () {});
-
-function persistData() { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
 
 function isEmbed(url) { return /rtsp\.me|teslatel|ivideon|tmpk\.net|lanoptic|\/embed/i.test(url || ""); }
 function hasLink(url) { return !!(url && url.trim() && url.indexOf("ссылка") === -1); }
@@ -535,11 +502,13 @@ function buildContent() {
     textRow.appendChild(txtArea);
     textRow.appendChild(txtBtn);
     ta.appendChild(textRow);
-    if (tab.id === "external") {
-      var extHint = document.createElement("div");
-      extHint.className = "admin-row";
-      extHint.textContent = "Эта вкладка пополняется через файл links.json на GitHub — правки здесь затираются при загрузке страницы.";
-      ta.appendChild(extHint);
+
+    // Подсказка для вкладок, список которых приходит из links.txt
+    if (tab.title === "Береговые камеры" || tab.title === "Ссылки на другие камеры") {
+      var linksHint = document.createElement("div");
+      linksHint.className = "empty-note";
+      linksHint.textContent = "Список этой вкладки приходит из файла links.txt: правьте список в файле на GitHub, правки здесь затираются при каждой загрузке страницы.";
+      ta.appendChild(linksHint);
     }
     page.appendChild(ta);
   }
@@ -703,7 +672,10 @@ function buildContent() {
     saveBtn.addEventListener("click", function () {
       item.name = nameIn.value.trim() || item.name;
       item.link = input.value.trim();
-      persistData();
+      if (!persistData()) {
+        status.textContent = "Не удалось сохранить: хранилище браузера недоступно";
+        return;
+      }
       buildContent();
     });
 
@@ -857,6 +829,50 @@ buildContent();
 
 // ---------- SERVICE WORKER (нужен, чтобы сайт можно было установить как приложение) ----------
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+
+// ---------- СПИСОК КАМЕР ИЗ ФАЙЛА links.txt ----------
+// Файл лежит рядом со страницей и правится в любом блокноте.
+// Строка «# БЕРЕГОВЫЕ КАМЕРЫ» открывает список береговых камер,
+// строка «# ДРУГИЕ КАМЕРЫ» — список ссылок. Каждая камера — одна строка: «Название. адрес».
+function parseLinksTxt(txt) {
+  var res = { shore: [], other: [] };
+  var cur = null;
+  txt.split(/\r\n|\r|\n/).forEach(function (line) {
+    var t = line.trim();
+    if (!t) { if (cur === "other") res.other.push(""); return; }
+    if (t.charAt(0) === "#") {
+      var up = t.slice(1).trim().toUpperCase();
+      cur = up.indexOf("БЕРЕГО") === 0 ? "shore" : (up.indexOf("ДРУГИ") === 0 ? "other" : cur);
+      return;
+    }
+    if (cur === "shore") {
+      var p = t.indexOf("http");
+      if (p < 0) return;
+      var name = t.slice(0, p).replace(/[.,;:!\s\-—–]+$/, "").trim();
+      res.shore.push({ name: name, link: t.slice(p).trim() });
+    } else if (cur === "other") {
+      res.other.push(line);
+    }
+  });
+  return res;
+}
+
+function applyLinksTxt(txt) {
+  var t = parseLinksTxt(txt);
+  var touched = false;
+  DATA.tabs.forEach(function (tab) {
+    if (tab.title === "Береговые камеры" && t.shore.length) { tab.items = t.shore; touched = true; }
+    if (tab.title === "Ссылки на другие камеры" && t.other.length) { tab.text = t.other.join("\n"); touched = true; }
+  });
+  if (touched) { buildNav(); buildContent(); }
+}
+
+if (location.protocol === "http:" || location.protocol === "https:") {
+  fetch("links.txt", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(applyLinksTxt)
+    .catch(function () { /* файла нет — работает вшитый запасной список */ });
+}
 </script>
 </body>
 </html>
