@@ -241,7 +241,7 @@ var DEFAULT_DATA = {
       "title": "Ссылки на другие камеры",
       "refresh": 0,
       "items": [],
-      "text": "\nВалаам. https://valaam.ru/camera/\n\nКоломна. https://inkotel.ru/veb-kamery/\n\nСамара. https://www.geocam.ru/online/samara-ptz/\n\nАстрахань. https://astrakhan.su/map/?camera=all\n\nПетрозаводск. https://forpost.sampo.ru/\n\n Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/\n\nhttps://gorod-kimry.ru/media/camera/...naberezhnaya2/\n\nГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.\n\nМТФ - Дислокация на карте - https://www.mosturflot.ru/electronic...6fn28256281725\n\nСОЗВЕЗДИЕ - Где должны быть теплоходы можно смотреть на сайте Созвездия https://old.infoflot.com/\n\nВодоход - Табло прибытий и отправлений - https://vodohod.com/for-travellers/a...-booked/board/\n"
+      "text": "\nВалаам. https://valaam.ru/camera/\n\nКоломна. https://inkotel.ru/veb-kamery/\n\nСамара. https://www.geocam.ru/online/samara-ptz/\n\nАстрахань. https://astrakhan.su/map/?camera=all\n\nПетрозаводск. https://forpost.sampo.ru/\n\n Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/\n\nhttps://gorod-kimry.ru/media/camera/...naberezhnaya2/\n\nХлебниковский затон. http://192.166.235.229:8090/\n\nГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.\n\nМТФ - Дислокация на карте - https://www.mosturflot.ru/electronic...6fn28256281725\n\nСОЗВЕЗДИЕ - Где должны быть теплоходы можно смотреть на сайте Созвездия https://old.infoflot.com/\n\nВодоход - Табло прибытий и отправлений - https://vodohod.com/for-travellers/a...-booked/board/\n"
     }
   ]
 };
@@ -257,14 +257,47 @@ function loadData() {
 }
 DATA = loadData();
 
-function persistData() {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(DATA));
-    return true;
-  } catch (e) {
-    return false;
-  }
+// ---------- ВНЕШНИЙ СПИСОК: вкладки «Береговые камеры» и «Ссылки на другие» читаются из файла links.json ----------
+// Чтобы добавить камеру, отредактируйте links.json в репозитории на GitHub — код страницы править не нужно.
+function findTab(title) {
+  for (var i = 0; i < DATA.tabs.length; i++) { if (DATA.tabs[i].title === title) return DATA.tabs[i]; }
+  return null;
 }
+function setTabItems(title, items) {
+  var t = findTab(title);
+  if (!t) { t = { title: title, refresh: 0, items: [] }; DATA.tabs.push(t); }
+  t.items = items;
+  t.id = "external";
+}
+function setTabText(title, text) {
+  var t = findTab(title);
+  if (!t) { t = { title: title, refresh: 0, items: [] }; DATA.tabs.push(t); }
+  t.text = text;
+  t.id = "external";
+}
+function applyLinksFile(d) {
+  try {
+    if (!d) return;
+    var shore = d["Береговые камеры"];
+    if (shore && shore.length) {
+      var items = [];
+      shore.forEach(function (row) {
+        var name = row["Название"], link = row["Ссылка"];
+        if (name && link) items.push({ name: String(name), link: String(link) });
+      });
+      if (items.length) setTabItems("Береговые камеры", items);
+    }
+    if (d["Ссылки на другие камеры"]) setTabText("Ссылки на другие камеры", String(d["Ссылки на другие камеры"]));
+    buildNav();
+    buildContent();
+  } catch (e) {}
+}
+fetch("links.json?_t=" + Date.now(), { cache: "no-store" })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(applyLinksFile)
+  .catch(function () {});
+
+function persistData() { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
 
 function isEmbed(url) { return /rtsp\.me|teslatel|ivideon|tmpk\.net|lanoptic|\/embed/i.test(url || ""); }
 function hasLink(url) { return !!(url && url.trim() && url.indexOf("ссылка") === -1); }
@@ -502,6 +535,12 @@ function buildContent() {
     textRow.appendChild(txtArea);
     textRow.appendChild(txtBtn);
     ta.appendChild(textRow);
+    if (tab.id === "external") {
+      var extHint = document.createElement("div");
+      extHint.className = "admin-row";
+      extHint.textContent = "Эта вкладка пополняется через файл links.json на GitHub — правки здесь затираются при загрузке страницы.";
+      ta.appendChild(extHint);
+    }
     page.appendChild(ta);
   }
 
@@ -664,10 +703,7 @@ function buildContent() {
     saveBtn.addEventListener("click", function () {
       item.name = nameIn.value.trim() || item.name;
       item.link = input.value.trim();
-      if (!persistData()) {
-        status.textContent = "Не удалось сохранить: хранилище браузера недоступно";
-        return;
-      }
+      persistData();
       buildContent();
     });
 
