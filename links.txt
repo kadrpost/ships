@@ -1,8 +1,8 @@
 # МТФ
 Михаил Булгаков, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Bulgakov
 Александр Грин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Grin
-Сергей Есенин,
-Николай Карамзин,
+Сергей Есенин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Esenin
+Николай Карамзин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Karamzin
 И.А.Крылов, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krylov
 Сергей Образцов, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Obrazcov
 Княжна Виктория, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Victoriya
