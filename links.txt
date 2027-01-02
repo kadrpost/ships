@@ -1,10 +1,40 @@
-# БЕРЕГОВЫЕ КАМЕРЫ
-Мышкин. https://open.ivideon.com/embed/v2/?server=100-VaNTjlyNbqQHRURxZ6jSSW&camera=0&width=&height=&lang=ru&ap=&noibw=
-Дубна. https://cctv.tmpk.net/dubna.bogolyubova.16k2...na.sajt-7391473ce6/embed.html?autoplay=false&play_duration=600&token=3.wd_jz8txAAAAAAAAAAEABh7pwDgdfadUC_Y_qOUj1t8G0e32paaQIqpi
-Красное-на-Волге. https://open.ivideon.com/embed/v2/?server=100-Ej6OesMGiiNZpS4pTkqjT0&camera=196608&width=&height=&lang=ru
-Кимры. https://video.lanoptic.ru/site/embed.html?id=625&html5=true&logo=&w=100%&h=100%&ids=
+# МТФ
+Михаил Булгаков, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Bulgakov
+Александр Грин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Grin
+Сергей Есенин,
+Николай Карамзин,
+И.А.Крылов, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krylov
+Сергей Образцов, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Obrazcov
+Княжна Виктория, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Victoriya
+Андрей Рублев, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Rublev
+Леонид Красин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Krasin
+Княжна Анастасия, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Anastasiya
+Василий Суриков, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Surikov
+А.С.Пушкин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Pushkin
+Илья Репин, https://www.mosturflot.ru/electronic-scoreboard/routes/ajax.php?src=Repin
 
-# ДРУГИЕ КАМЕРЫ
+# Созвездие
+Россия, https://rtsp.me/embed/ms69mFmE
+Огни большого города, https://rtsp.me/embed/XQwDA9Ry
+Маленький принц, https://rtsp.me/embed/jivAnWJE
+Н.А. Некрасов, https://rtsp.me/embed/HKFkl1zv
+Александр Бенуа, https://rtsp.me/embed/BKWGwMFS
+Лебединое озеро, https://rtsp.me/embed/ntm6wqGa
+Лунная соната, https://rtsp.me/embed/qjCGWdvH
+Симфония севера, https://rtsp.me/embed/Cd9KG8Ii
+Северная сказка, https://watcher.teslatel.ru/vsaas/embed/severnaya.skazka-b44bd18362?dvr=false&token=m031MGORB1uz2Ea5ljQbciyS
+
+# Другие теплоходы
+Федор Достоевский,
+Валерий Чкалов,
+
+# Береговые камеры
+Мышкин, https://open.ivideon.com/embed/v2/?server=100-VaNTjlyNbqQHRURxZ6jSSW&camera=0&width=&height=&lang=ru&ap=&noibw=
+Дубна,
+Красное-на-Волге, https://open.ivideon.com/embed/v2/?server=100-Ej6OesMGiiNZpS4pTkqjT0&camera=196608&width=&height=&lang=ru
+Кимры, https://video.lanoptic.ru/site/embed.html?id=625&html5=true&logo=&w=100%&h=100%&ids=
+
+@ Ссылки на другие камеры
 Валаам. https://valaam.ru/camera/
 
 Коломна. https://inkotel.ru/veb-kamery/
@@ -18,8 +48,6 @@
  Углич. https://gorod-kimry.ru/media/camera/...-naberezhnaya/
 
 https://gorod-kimry.ru/media/camera/...naberezhnaya2/
-
-Хлебниковский затон. http://192.166.235.229:8090/
 
 ГДЕ ТЕПЛОХОДЫ СЕГОДНЯ НАХОДЯТСЯ ИЛИ ГДЕ ДОЛЖНЫ БЫТЬ.
 
